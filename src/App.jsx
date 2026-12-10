@@ -1,0 +1,1715 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import {
+  Zap, Plus, Trash2, FileText, Users, Package, Building2,
+  Search, Printer, Share2, Copy, CheckCircle2, Edit3,
+  Upload, X, ChevronRight, Home, Layers, Calculator, AlertCircle
+} from 'lucide-react';
+
+const INITIAL_CATALOG = [
+  // 1. Tableau & Protection
+  { id: 'tab-coffret-1', category: '1. Tableau & Protection', designation: 'Coffret électrique encastré/saillie 1 rangée (13 modules)', unit: 'U', unitPrice: 12000 },
+  { id: 'tab-coffret-2', category: '1. Tableau & Protection', designation: 'Coffret électrique encastré/saillie 2 rangées (26 modules)', unit: 'U', unitPrice: 22000 },
+  { id: 'tab-coffret-3', category: '1. Tableau & Protection', designation: 'Coffret électrique encastré/saillie 3 rangées (39 modules)', unit: 'U', unitPrice: 34000 },
+  { id: 'tab-coffret-4', category: '1. Tableau & Protection', designation: 'Coffret électrique encastré/saillie 4 rangées (52 modules)', unit: 'U', unitPrice: 48000 },
+  { id: 'tab-niche-mono', category: '1. Tableau & Protection', designation: 'Niche / Coffret compteur monophasé (type Senelec)', unit: 'U', unitPrice: 25000 },
+  { id: 'tab-niche-tri', category: '1. Tableau & Protection', designation: 'Niche / Coffret compteur triphasé (type Senelec)', unit: 'U', unitPrice: 45000 },
+  { id: 'tab-disj-branch-bi', category: '1. Tableau & Protection', designation: 'Disjoncteur de branchement bipolaire (15/45A - 30/60A)', unit: 'U', unitPrice: 28000 },
+  { id: 'tab-disj-branch-tri', category: '1. Tableau & Protection', designation: 'Disjoncteur de branchement tétrapolaire', unit: 'U', unitPrice: 55000 },
+  { id: 'tab-disj-compact', category: '1. Tableau & Protection', designation: 'Disjoncteur compact 80A à 125A 230V', unit: 'U', unitPrice: 45000 },
+  { id: 'tab-inter-sect', category: '1. Tableau & Protection', designation: 'Interrupteur sectionneur modulaire 230V', unit: 'U', unitPrice: 9500 },
+  { id: 'tab-repartiteur', category: '1. Tableau & Protection', designation: 'Répartiteur modulaire 230V', unit: 'U', unitPrice: 8500 },
+  { id: 'tab-diff-40', category: '1. Tableau & Protection', designation: 'Interrupteur différentiel 40A 30mA Type AC/A', unit: 'U', unitPrice: 18500 },
+  { id: 'tab-diff-63', category: '1. Tableau & Protection', designation: 'Interrupteur différentiel 63A 30mA Type AC/A', unit: 'U', unitPrice: 24000 },
+  { id: 'tab-disj-10', category: '1. Tableau & Protection', designation: 'Disjoncteur divisionnaire 10A (Éclairage)', unit: 'U', unitPrice: 3000 },
+  { id: 'tab-disj-16', category: '1. Tableau & Protection', designation: 'Disjoncteur divisionnaire 16A (Prises)', unit: 'U', unitPrice: 3000 },
+  { id: 'tab-disj-20', category: '1. Tableau & Protection', designation: 'Disjoncteur divisionnaire 20A (Climatiseur / Spécialisé)', unit: 'U', unitPrice: 3500 },
+  { id: 'tab-disj-32', category: '1. Tableau & Protection', designation: 'Disjoncteur divisionnaire 32A (Cuisinière / Chauffe-eau)', unit: 'U', unitPrice: 4500 },
+  { id: 'tab-dismatic-16', category: '1. Tableau & Protection', designation: 'Disjoncteur Dismatic 16A blanc', unit: 'U', unitPrice: 4500 },
+  { id: 'tab-parafoudre', category: '1. Tableau & Protection', designation: 'Parafoudre modulaire 230V', unit: 'U', unitPrice: 26000 },
+  { id: 'tab-telerupteur', category: '1. Tableau & Protection', designation: 'Télérupteur modulaire 16A', unit: 'U', unitPrice: 11000 },
+  { id: 'tab-minuterie', category: '1. Tableau & Protection', designation: 'Minuterie modulaire 230V', unit: 'U', unitPrice: 14500 },
+  { id: 'tab-horloge', category: '1. Tableau & Protection', designation: 'Horloge modulaire programmable', unit: 'U', unitPrice: 18000 },
+  { id: 'tab-sonnerie', category: '1. Tableau & Protection', designation: 'Sonnerie modulaire 230V', unit: 'U', unitPrice: 7500 },
+  { id: 'tab-peigne', category: '1. Tableau & Protection', designation: 'Peigne de raccordement horizontal (Phase + Neutre)', unit: 'U', unitPrice: 4500 },
+  { id: 'tab-piquet-terre', category: '1. Tableau & Protection', designation: 'Piquet de terre galvanisé/cuivré 1,5m + bride', unit: 'U', unitPrice: 6500 },
+  { id: 'tab-barrette-terre', category: '1. Tableau & Protection', designation: 'Barrette de coupure de terre + câble cuivre nu 25mm²', unit: 'Ens', unitPrice: 8500 },
+
+  // 2. Fils, Câbles & Conduits
+  { id: 'fil-15-rigide', category: '2. Fils, Câbles & Conduits', designation: 'Fil rigide H07V-U 1,5 mm² (Rouge/Bleu/Vert-Jaune)', unit: 'Rouleau (100m)', unitPrice: 14500 },
+  { id: 'fil-25-rigide', category: '2. Fils, Câbles & Conduits', designation: 'Fil rigide H07V-U 2,5 mm² (Rouge/Bleu/Vert-Jaune)', unit: 'Rouleau (100m)', unitPrice: 22500 },
+  { id: 'fil-4-rigide', category: '2. Fils, Câbles & Conduits', designation: 'Fil rigide H07V-U 4 mm²', unit: 'Rouleau (100m)', unitPrice: 36000 },
+  { id: 'fil-6-rigide', category: '2. Fils, Câbles & Conduits', designation: 'Fil rigide H07V-U 6 mm²', unit: 'Rouleau (100m)', unitPrice: 54000 },
+  { id: 'fil-15-souple', category: '2. Fils, Câbles & Conduits', designation: 'Fil souple H07V-K 1,5 mm²', unit: 'Rouleau (100m)', unitPrice: 16000 },
+  { id: 'fil-25-souple', category: '2. Fils, Câbles & Conduits', designation: 'Fil souple H07V-K 2,5 mm²', unit: 'Rouleau (100m)', unitPrice: 24500 },
+  { id: 'fil-4-souple', category: '2. Fils, Câbles & Conduits', designation: 'Fil souple H07V-K 4 mm²', unit: 'Rouleau (100m)', unitPrice: 39000 },
+  { id: 'fil-6-souple', category: '2. Fils, Câbles & Conduits', designation: 'Fil souple H07V-K 6 mm²', unit: 'Rouleau (100m)', unitPrice: 58000 },
+  { id: 'cab-r2v-3g15', category: '2. Fils, Câbles & Conduits', designation: 'Câble rigide U-1000 R2V 3G1,5 mm²', unit: 'Rouleau (100m)', unitPrice: 48000 },
+  { id: 'cab-r2v-3g25', category: '2. Fils, Câbles & Conduits', designation: 'Câble rigide U-1000 R2V 3G2,5 mm²', unit: 'Rouleau (100m)', unitPrice: 72000 },
+  { id: 'cab-r2v-3g4', category: '2. Fils, Câbles & Conduits', designation: 'Câble rigide U-1000 R2V 3G4 mm²', unit: 'Rouleau (100m)', unitPrice: 115000 },
+  { id: 'cab-r2v-3g6', category: '2. Fils, Câbles & Conduits', designation: 'Câble rigide U-1000 R2V 3G6 mm²', unit: 'Rouleau (100m)', unitPrice: 165000 },
+  { id: 'cab-souple-2x15', category: '2. Fils, Câbles & Conduits', designation: 'Câble souple H07RN-F 2x1,5 mm²', unit: 'Rouleau (100m)', unitPrice: 38000 },
+  { id: 'cab-souple-3g15', category: '2. Fils, Câbles & Conduits', designation: 'Câble souple H07RN-F 3G1,5 mm²', unit: 'Rouleau (100m)', unitPrice: 52000 },
+  { id: 'cab-souple-3g25', category: '2. Fils, Câbles & Conduits', designation: 'Câble souple H07RN-F 3G2,5 mm²', unit: 'Rouleau (100m)', unitPrice: 78000 },
+  { id: 'cab-souple-3g4', category: '2. Fils, Câbles & Conduits', designation: 'Câble souple H07RN-F 3G4 mm²', unit: 'Rouleau (100m)', unitPrice: 125000 },
+  { id: 'tube-annele-9', category: '2. Fils, Câbles & Conduits', designation: 'Tube annelé Ø 9 mm', unit: 'Rouleau (100m)', unitPrice: 6000 },
+  { id: 'tube-annele-11', category: '2. Fils, Câbles & Conduits', designation: 'Tube annelé Ø 11 mm', unit: 'Rouleau (100m)', unitPrice: 7000 },
+  { id: 'tube-annele-13', category: '2. Fils, Câbles & Conduits', designation: 'Tube annelé Ø 13 mm', unit: 'Rouleau (100m)', unitPrice: 8000 },
+  { id: 'tube-annele-16', category: '2. Fils, Câbles & Conduits', designation: 'Tube annelé Ø 16 mm', unit: 'Rouleau (100m)', unitPrice: 9500 },
+  { id: 'tube-annele-20', category: '2. Fils, Câbles & Conduits', designation: 'Tube annelé Ø 20 mm', unit: 'Rouleau (100m)', unitPrice: 12000 },
+  { id: 'tube-annele-25', category: '2. Fils, Câbles & Conduits', designation: 'Tube annelé Ø 25 mm', unit: 'Rouleau (100m)', unitPrice: 16500 },
+  { id: 'tube-annele-32', category: '2. Fils, Câbles & Conduits', designation: 'Tube annelé Ø 32 mm', unit: 'Rouleau (100m)', unitPrice: 24000 },
+  { id: 'tube-annele-40', category: '2. Fils, Câbles & Conduits', designation: 'Tube annelé Ø 40 mm', unit: 'Rouleau (100m)', unitPrice: 34000 },
+  { id: 'tube-annele-50', category: '2. Fils, Câbles & Conduits', designation: 'Tube annelé Ø 50 mm', unit: 'Rouleau (100m)', unitPrice: 46000 },
+  { id: 'tube-pvc-16', category: '2. Fils, Câbles & Conduits', designation: 'Tube PVC rigide IRL Ø16 (barre 3m)', unit: 'U', unitPrice: 800 },
+  { id: 'tube-pvc-20', category: '2. Fils, Câbles & Conduits', designation: 'Tube PVC rigide IRL Ø20 (barre 3m)', unit: 'U', unitPrice: 1100 },
+  { id: 'boite-enc-67', category: '2. Fils, Câbles & Conduits', designation: "Boîte d'encastrement Ø67 prof. 40/50mm", unit: 'U', unitPrice: 250 },
+  { id: 'boite-deriv', category: '2. Fils, Câbles & Conduits', designation: 'Boîte de dérivation étanche 100x100mm', unit: 'U', unitPrice: 1500 },
+  { id: 'wago-boite', category: '2. Fils, Câbles & Conduits', designation: 'Bornes de connexion rapide type Wago (lot de 50)', unit: 'Boîte', unitPrice: 4500 },
+
+  // 3. Appareillage
+  { id: 'app-inter-sa', category: '3. Appareillage', designation: 'Interrupteur simple allumage complet', unit: 'U', unitPrice: 1500 },
+  { id: 'app-inter-da', category: '3. Appareillage', designation: 'Interrupteur double allumage complet', unit: 'U', unitPrice: 2200 },
+  { id: 'app-inter-vv', category: '3. Appareillage', designation: 'Interrupteur va-et-vient complet', unit: 'U', unitPrice: 1800 },
+  { id: 'app-permutateur', category: '3. Appareillage', designation: 'Interrupteur permutateur complet', unit: 'U', unitPrice: 3200 },
+  { id: 'app-bp', category: '3. Appareillage', designation: 'Bouton poussoir encastré complet', unit: 'U', unitPrice: 2000 },
+  { id: 'app-bp-lum', category: '3. Appareillage', designation: 'Poussoir lumineux avec voyant', unit: 'U', unitPrice: 2800 },
+  { id: 'app-variateur', category: '3. Appareillage', designation: 'Variateur de lumière rotatif/poussoir', unit: 'U', unitPrice: 8500 },
+  { id: 'app-detecteur-mvt', category: '3. Appareillage', designation: 'Interrupteur détecteur de mouvement mural', unit: 'U', unitPrice: 9500 },
+  { id: 'app-volet-3pos', category: '3. Appareillage', designation: 'Interrupteur / Poussoir volet roulant 3 positions', unit: 'U', unitPrice: 4500 },
+  { id: 'app-vmc-2pos', category: '3. Appareillage', designation: 'Interrupteur VMC 2 positions', unit: 'U', unitPrice: 3500 },
+  { id: 'app-prise-2pt', category: '3. Appareillage', designation: 'Prise de courant 2P+T 16A complète', unit: 'U', unitPrice: 1800 },
+  { id: 'app-prise-etanche', category: '3. Appareillage', designation: 'Prise de courant 2P+T étanche IP55', unit: 'U', unitPrice: 3500 },
+  { id: 'app-prise-usb', category: '3. Appareillage', designation: 'Prise murale 2 ports USB (ou 2P+T + USB)', unit: 'U', unitPrice: 6500 },
+  { id: 'app-prise-tv', category: '3. Appareillage', designation: 'Prise Télévision simple / TV F', unit: 'U', unitPrice: 2500 },
+  { id: 'app-prise-tv-sat', category: '3. Appareillage', designation: 'Prise TV / Radio / SAT triple sortie', unit: 'U', unitPrice: 4500 },
+  { id: 'app-prise-rj45', category: '3. Appareillage', designation: 'Prise informatique Ethernet RJ45 Cat.6', unit: 'U', unitPrice: 3500 },
+  { id: 'app-prise-tel', category: '3. Appareillage', designation: 'Prise téléphone RJ11 / RJ12 Cat.3', unit: 'U', unitPrice: 2500 },
+
+  // 4. Éclairage
+  { id: 'ecl-spot-led', category: '4. Éclairage', designation: 'Spot LED encastrable 7W / 9W blanc chaud ou froid', unit: 'U', unitPrice: 2500 },
+  { id: 'ecl-plafonnier', category: '4. Éclairage', designation: 'Plafonnier LED rond/carré 18W / 24W', unit: 'U', unitPrice: 6500 },
+  { id: 'ecl-reglette', category: '4. Éclairage', designation: 'Réglette LED 120cm 36W complète', unit: 'U', unitPrice: 4500 },
+  { id: 'ecl-hublot', category: '4. Éclairage', designation: 'Hublot LED étanche extérieur IP65', unit: 'U', unitPrice: 5500 },
+  { id: 'ecl-projecteur', category: '4. Éclairage', designation: 'Projecteur LED extérieur 50W IP65', unit: 'U', unitPrice: 12000 },
+
+  // 5. Gros équipements / Spécialisés
+  { id: 'spe-clim', category: '5. Gros équipements / Spécialisés', designation: 'Kit alimentation climatiseur split (Disj 20A + câble + sortie)', unit: 'Ens', unitPrice: 18000 },
+  { id: 'spe-chauffe-eau', category: '5. Gros équipements / Spécialisés', designation: 'Kit raccordement chauffe-eau électrique', unit: 'Ens', unitPrice: 15000 },
+  { id: 'spe-surpresseur', category: '5. Gros équipements / Spécialisés', designation: 'Coffret commande & protection pompe surpresseur', unit: 'Ens', unitPrice: 35000 },
+  { id: 'spe-visiophone', category: '5. Gros équipements / Spécialisés', designation: 'Kit interphone / visiophone filaire complet', unit: 'Ens', unitPrice: 65000 }
+];
+
+const DEFAULT_PROFILE = {
+  companyName: 'Élec Services Dakar',
+  phone: '+221 77 000 00 00',
+  whatsapp: '+221 77 000 00 00',
+  address: 'Keur Massar / Dakar, Sénégal',
+  ninea: '',
+  rc: '',
+  paymentTerms: "70 % d'acompte au démarrage pour l'achat du matériel, 30 % à la fin des travaux.",
+  validityDays: 15,
+  logo: ''
+};
+
+const formatFCFA = (amount) => {
+  const num = Math.round(Number(amount) || 0);
+  return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' FCFA';
+};
+
+const isCableOrConduit = (item) => {
+  const name = (item.designation || '').toLowerCase();
+  const cat = (item.category || '').toLowerCase();
+  return (
+    cat.includes('fils, câbles') ||
+    name.includes('fil ') ||
+    name.includes('câble') ||
+    name.includes('tube annelé') ||
+    name.includes('gaine')
+  );
+};
+
+const getLocalDate = () => {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
+
+const nextDocumentNumber = (documents, prefix, date = getLocalDate()) => {
+  const year = date.slice(0, 4);
+  const pattern = new RegExp(`^${prefix}-${year}-(\\d+)$`);
+  const highest = (documents || []).reduce((max, document) => {
+    const match = String(document.number || '').match(pattern);
+    return match ? Math.max(max, Number(match[1]) || 0) : max;
+  }, 0);
+  return `${prefix}-${year}-${String(highest + 1).padStart(3, '0')}`;
+};
+
+export default function App() {
+  const [activeTab, setActiveTab] = useState('dashboard');
+  const [storageWarning, setStorageWarning] = useState('');
+
+  // Profil artisan
+  const [profile, setProfile] = useState(() => {
+    try {
+      const saved = localStorage.getItem('dep_profile_v2');
+      return saved ? { ...DEFAULT_PROFILE, ...JSON.parse(saved) } : DEFAULT_PROFILE;
+    } catch {
+      return DEFAULT_PROFILE;
+    }
+  });
+
+  // Catalogue avec fusion intelligente (conserve les prix modifiés et ajoute les nouvelles refs)
+  const [catalog, setCatalog] = useState(() => {
+    try {
+      const saved = localStorage.getItem('dep_catalog_v2');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        const priceMap = new Map(parsed.map((i) => [i.id, i.unitPrice]));
+        const customItems = parsed.filter((i) => !INITIAL_CATALOG.some((init) => init.id === i.id));
+        const mergedInitial = INITIAL_CATALOG.map((init) => ({
+          ...init,
+          unitPrice: priceMap.has(init.id) ? priceMap.get(init.id) : init.unitPrice
+        }));
+        return [...mergedInitial, ...customItems];
+      }
+      return INITIAL_CATALOG;
+    } catch {
+      return INITIAL_CATALOG;
+    }
+  });
+
+  // Clients
+  const [clients, setClients] = useState(() => {
+    try {
+      const saved = localStorage.getItem('dep_clients_v2');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  // Devis
+  const [quotes, setQuotes] = useState(() => {
+    try {
+      const saved = localStorage.getItem('dep_quotes_v2');
+      if (saved) {
+        return JSON.parse(saved).map((q) => ({
+          ...q,
+          lines: (q.lines || []).map((l) => ({
+            ...l,
+            designation: (l.designation || '').replace(/Gaine ICTA/gi, 'Tube annelé')
+          }))
+        }));
+      }
+      return [];
+    } catch {
+      return [];
+    }
+  });
+
+  const [currentQuoteId, setCurrentQuoteId] = useState(null);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState('Tous');
+
+  // Sauvegarde automatique locale
+  useEffect(() => {
+    try { localStorage.setItem('dep_profile_v2', JSON.stringify(profile)); }
+    catch { setStorageWarning('Le stockage local est saturé ou indisponible. Exportez immédiatement une sauvegarde et libérez de l’espace.'); }
+  }, [profile]);
+
+  useEffect(() => {
+    try { localStorage.setItem('dep_catalog_v2', JSON.stringify(catalog)); }
+    catch { setStorageWarning('Le stockage local est saturé ou indisponible. Exportez immédiatement une sauvegarde et libérez de l’espace.'); }
+  }, [catalog]);
+
+  useEffect(() => {
+    try { localStorage.setItem('dep_clients_v2', JSON.stringify(clients)); }
+    catch { setStorageWarning('Le stockage local est saturé ou indisponible. Exportez immédiatement une sauvegarde et libérez de l’espace.'); }
+  }, [clients]);
+
+  useEffect(() => {
+    try { localStorage.setItem('dep_quotes_v2', JSON.stringify(quotes)); }
+    catch { setStorageWarning('Le stockage local est saturé ou indisponible. Exportez immédiatement une sauvegarde et libérez de l’espace.'); }
+  }, [quotes]);
+
+  const currentQuote = useMemo(
+    () => quotes.find((q) => q.id === currentQuoteId) || quotes[0],
+    [quotes, currentQuoteId]
+  );
+
+  // Calculs financiers d'un devis
+  const calculateTotals = (quote) => {
+    if (!quote) return { matTotal: 0, laborTotal: 0, subtotal: 0, tvaAmount: 0, grandTotal: 0, depositAmount: 0 };
+    const matTotal = (quote.lines || []).reduce((sum, l) => sum + Math.round((l.qty || 0) * (l.unitPrice || 0)), 0);
+    const laborTotal = quote.laborUsePercent
+      ? Math.round((matTotal * (quote.laborPercent || 0)) / 100)
+      : Math.round(quote.laborDirectAmount || 0);
+    const subtotal = matTotal + laborTotal;
+    const tvaAmount = quote.enableTva ? Math.round(subtotal * 0.18) : 0;
+    const grandTotal = subtotal + tvaAmount;
+    const depositAmount = Math.round((grandTotal * (quote.depositPercent || 0)) / 100);
+    return { matTotal, laborTotal, subtotal, tvaAmount, grandTotal, depositAmount };
+  };
+
+  const updateCurrentQuote = (updater) => {
+    if (!currentQuote) return;
+    setQuotes((prev) =>
+      prev.map((q) => (q.id === currentQuote.id ? (typeof updater === 'function' ? updater(q) : { ...q, ...updater }) : q))
+    );
+  };
+
+  // Créer un nouveau devis
+  const handleCreateNewQuote = (prefillClient = null) => {
+    const today = getLocalDate();
+    const newQuote = {
+      id: 'q-' + Date.now(),
+      number: nextDocumentNumber(quotes, 'DEV', today),
+      type: 'Devis',
+      date: today,
+      status: 'Brouillon',
+      clientId: prefillClient?.id || '',
+      clientName: prefillClient?.name || '',
+      clientPhone: prefillClient?.phone || '+221 ',
+      siteAddress: prefillClient?.address || '',
+      lines: [],
+      laborUsePercent: false,
+      laborDirectAmount: 0,
+      laborPercent: 35,
+      enableTva: false,
+      depositPercent: 70,
+      showUnitPrices: true,
+      notes: ''
+    };
+    setQuotes((prev) => [newQuote, ...prev]);
+    setCurrentQuoteId(newQuote.id);
+    setActiveTab('editor');
+  };
+
+  const handleDuplicateQuote = (quote) => {
+    const today = getLocalDate();
+    const copy = {
+      ...quote,
+      id: 'q-' + Date.now(),
+      number: nextDocumentNumber(quotes, 'DEV', today),
+      type: 'Devis',
+      date: today,
+      status: 'Brouillon',
+      lines: quote.lines.map((l, idx) => ({ ...l, id: 'l-' + Date.now() + '-' + idx }))
+    };
+    setQuotes((prev) => [copy, ...prev]);
+    setCurrentQuoteId(copy.id);
+    setActiveTab('editor');
+  };
+
+  const handleConvertToInvoice = (quote) => {
+    updateCurrentQuote({
+      type: 'Facture',
+      status: 'Facturé',
+      number: nextDocumentNumber(quotes.filter((item) => item.id !== quote.id), 'FAC')
+    });
+    setActiveTab('preview');
+  };
+
+  // Bascule Rouleau (100m) / Mètre (m)
+  const handleToggleUnitMode = (lineId, newUnit) => {
+    updateCurrentQuote((q) => ({
+      ...q,
+      lines: q.lines.map((line) => {
+        if (line.id !== lineId || line.unit === newUnit) return line;
+        const catItem = catalog.find((c) => c.id === line.catalogId);
+        const rollPrice = catItem
+          ? catItem.unitPrice
+          : line.unit === 'm'
+          ? line.unitPrice * 100
+          : line.unitPrice;
+        const updatedPrice = newUnit === 'm' ? rollPrice / 100 : rollPrice;
+        return { ...line, unit: newUnit, unitPrice: updatedPrice };
+      })
+    }));
+  };
+
+  // Assistant pièce par pièce
+  const [rooms, setRooms] = useState([
+    { id: 'r-1', name: 'Salon / Séjour', lights: 4, sockets: 6, ac: 1, waterHeater: 0 },
+    { id: 'r-2', name: 'Chambre Principale', lights: 2, sockets: 4, ac: 1, waterHeater: 0 },
+    { id: 'r-3', name: 'Cuisine', lights: 2, sockets: 5, ac: 0, waterHeater: 1 }
+  ]);
+
+  const applyRoomEstimation = () => {
+    const totLights = rooms.reduce((s, r) => s + (Number(r.lights) || 0), 0);
+    const totSockets = rooms.reduce((s, r) => s + (Number(r.sockets) || 0), 0);
+    const totAc = rooms.reduce((s, r) => s + (Number(r.ac) || 0), 0);
+    const totWh = rooms.reduce((s, r) => s + (Number(r.waterHeater) || 0), 0);
+
+    const estFil15 = Math.max(1, Math.ceil((totLights * 15) / 100));
+    const estFil25 = Math.max(1, Math.ceil(((totSockets + totAc + totWh) * 18) / 100));
+    const estTube16 = Math.max(1, Math.ceil((totLights * 12) / 100));
+    const estTube20 = Math.max(1, Math.ceil(((totSockets + totAc + totWh) * 14) / 100));
+    const estBoites = totLights + totSockets + totAc + totWh;
+
+    const findPrice = (id, fallback) => catalog.find((c) => c.id === id)?.unitPrice || fallback;
+
+    const generatedLines = [
+      { id: 'est-' + Date.now() + '-1', catalogId: 'fil-15-rigide', category: '2. Fils, Câbles & Conduits', designation: 'Fil rigide H07V-U 1,5 mm² (Rouge/Bleu/Vert-Jaune)', unit: 'Rouleau (100m)', qty: estFil15, unitPrice: findPrice('fil-15-rigide', 14500) },
+      { id: 'est-' + Date.now() + '-2', catalogId: 'fil-25-rigide', category: '2. Fils, Câbles & Conduits', designation: 'Fil rigide H07V-U 2,5 mm² (Rouge/Bleu/Vert-Jaune)', unit: 'Rouleau (100m)', qty: estFil25, unitPrice: findPrice('fil-25-rigide', 22500) },
+      { id: 'est-' + Date.now() + '-3', catalogId: 'tube-annele-16', category: '2. Fils, Câbles & Conduits', designation: 'Tube annelé Ø 16 mm', unit: 'Rouleau (100m)', qty: estTube16, unitPrice: findPrice('tube-annele-16', 9500) },
+      { id: 'est-' + Date.now() + '-4', catalogId: 'tube-annele-20', category: '2. Fils, Câbles & Conduits', designation: 'Tube annelé Ø 20 mm', unit: 'Rouleau (100m)', qty: estTube20, unitPrice: findPrice('tube-annele-20', 12000) },
+      { id: 'est-' + Date.now() + '-5', catalogId: 'boite-enc-67', category: '2. Fils, Câbles & Conduits', designation: "Boîte d'encastrement Ø67 prof. 40/50mm", unit: 'U', qty: estBoites, unitPrice: findPrice('boite-enc-67', 250) },
+      { id: 'est-' + Date.now() + '-6', catalogId: 'app-inter-sa', category: '3. Appareillage', designation: 'Interrupteur simple allumage complet', unit: 'U', qty: totLights, unitPrice: findPrice('app-inter-sa', 1500) },
+      { id: 'est-' + Date.now() + '-7', catalogId: 'app-prise-2pt', category: '3. Appareillage', designation: 'Prise de courant 2P+T 16A complète', unit: 'U', qty: totSockets, unitPrice: findPrice('app-prise-2pt', 1800) },
+      { id: 'est-' + Date.now() + '-8', catalogId: 'tab-disj-10', category: '1. Tableau & Protection', designation: 'Disjoncteur divisionnaire 10A (Éclairage)', unit: 'U', qty: Math.max(1, Math.ceil(totLights / 8)), unitPrice: findPrice('tab-disj-10', 3000) },
+      { id: 'est-' + Date.now() + '-9', catalogId: 'tab-disj-16', category: '1. Tableau & Protection', designation: 'Disjoncteur divisionnaire 16A (Prises)', unit: 'U', qty: Math.max(1, Math.ceil(totSockets / 8)), unitPrice: findPrice('tab-disj-16', 3000) }
+    ];
+
+    if (totAc > 0) {
+      generatedLines.push({ id: 'est-' + Date.now() + '-10', catalogId: 'tab-disj-20', category: '1. Tableau & Protection', designation: 'Disjoncteur divisionnaire 20A (Climatiseur / Spécialisé)', unit: 'U', qty: totAc, unitPrice: findPrice('tab-disj-20', 3500) });
+    }
+    if (totWh > 0) {
+      generatedLines.push({ id: 'est-' + Date.now() + '-11', catalogId: 'spe-chauffe-eau', category: '5. Gros équipements / Spécialisés', designation: 'Kit raccordement chauffe-eau électrique', unit: 'Ens', qty: totWh, unitPrice: findPrice('spe-chauffe-eau', 15000) });
+    }
+
+    updateCurrentQuote((q) => ({ ...q, lines: [...q.lines, ...generatedLines] }));
+  };
+
+  // Partage WhatsApp
+  const handleWhatsAppShare = (quote) => {
+    const totals = calculateTotals(quote);
+    const phoneClean = (quote.clientPhone || '').replace(/[^0-9]/g, '');
+    const msg = [
+      `*${profile.companyName.toUpperCase()}*`,
+      `${quote.type} N° *${quote.number}*`,
+      `Client : ${quote.clientName || 'Client'}`,
+      `Chantier : ${quote.siteAddress || '-'}`,
+      `------------------------`,
+      `Fournitures : ${formatFCFA(totals.matTotal)}`,
+      `Main-d'œuvre : ${formatFCFA(totals.laborTotal)}`,
+      quote.enableTva ? `TVA (18%) : ${formatFCFA(totals.tvaAmount)}` : null,
+      `*NET À PAYER : ${formatFCFA(totals.grandTotal)}*`,
+      `Acompte démarrage (${quote.depositPercent}%) : *${formatFCFA(totals.depositAmount)}*`,
+      `------------------------`,
+      `Contact : ${profile.phone}`
+    ].filter(Boolean).join('\n');
+
+    const url = phoneClean
+      ? `https://wa.me/${phoneClean}?text=${encodeURIComponent(msg)}`
+      : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+    window.open(url, '_blank');
+  };
+
+  // Upload logo
+  const handleLogoUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      window.alert('Veuillez sélectionner un fichier image.');
+      e.target.value = '';
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      window.alert('Le logo dépasse 2 Mo. Choisissez une image plus légère pour éviter de saturer le stockage local.');
+      e.target.value = '';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onerror = () => window.alert('Impossible de lire cette image.');
+    reader.onload = () => setProfile((p) => ({ ...p, logo: reader.result }));
+    reader.readAsDataURL(file);
+  };
+
+  // Export / restore a complete local backup (profile, catalogue, clients and documents).
+  const handleExportBackup = () => {
+    const backup = {
+      app: 'DevisElecPro',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      profile,
+      catalog,
+      clients,
+      quotes
+    };
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `devis-elec-pro-sauvegarde-${getLocalDate()}.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleImportBackup = (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onerror = () => window.alert('Impossible de lire ce fichier de sauvegarde.');
+    reader.onload = () => {
+      try {
+        const backup = JSON.parse(reader.result);
+        if (backup?.app !== 'DevisElecPro' || !Array.isArray(backup.catalog) ||
+            !Array.isArray(backup.clients) || !Array.isArray(backup.quotes) ||
+            !backup.profile || typeof backup.profile !== 'object') {
+          throw new Error('Format de sauvegarde invalide');
+        }
+        if (!window.confirm('Restaurer cette sauvegarde ? Les données actuellement présentes sur cet appareil seront remplacées.')) return;
+        setProfile({ ...DEFAULT_PROFILE, ...backup.profile });
+        setCatalog(backup.catalog);
+        setClients(backup.clients);
+        setQuotes(backup.quotes);
+        setCurrentQuoteId(null);
+        setActiveTab('dashboard');
+        window.alert('Sauvegarde restaurée avec succès.');
+      } catch {
+        window.alert('Fichier invalide ou incompatible. Aucune donnée n’a été modifiée.');
+      } finally {
+        event.target.value = '';
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  // Nouvel article catalogue
+  const [newCatItem, setNewCatItem] = useState({
+    category: '1. Tableau & Protection',
+    designation: '',
+    unit: 'U',
+    unitPrice: ''
+  });
+
+  const handleAddCatalogItem = (e) => {
+    e.preventDefault();
+    if (!newCatItem.designation.trim()) return;
+    const item = {
+      id: 'custom-' + Date.now(),
+      category: newCatItem.category,
+      designation: newCatItem.designation.trim(),
+      unit: newCatItem.unit,
+      unitPrice: Math.round(Number(newCatItem.unitPrice) || 0)
+    };
+    setCatalog((prev) => [item, ...prev]);
+    setNewCatItem({ ...newCatItem, designation: '', unitPrice: '' });
+  };
+
+  // Nouveau client
+  const [newClient, setNewClient] = useState({ name: '', phone: '+221 ', address: '' });
+  const handleAddClient = (e) => {
+    e.preventDefault();
+    if (!newClient.name.trim()) return;
+    setClients((prev) => [{ id: 'cli-' + Date.now(), ...newClient }, ...prev]);
+    setNewClient({ name: '', phone: '+221 ', address: '' });
+  };
+
+  const [catalogSearch, setCatalogSearch] = useState('');
+  const [catalogCatFilter, setCatalogCatFilter] = useState('Toutes');
+  const [pickerSearch, setPickerSearch] = useState('');
+  const [editorMode, setEditorMode] = useState('libre');
+
+  const categories = [
+    '1. Tableau & Protection',
+    '2. Fils, Câbles & Conduits',
+    '3. Appareillage',
+    '4. Éclairage',
+    '5. Gros équipements / Spécialisés'
+  ];
+
+  const filteredQuotes = quotes.filter((q) => {
+    const matchesSearch =
+      q.clientName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      q.number.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesStatus = statusFilter === 'Tous' || q.status === statusFilter;
+    return matchesSearch && matchesStatus;
+  });
+
+  const filteredCatalog = catalog.filter((item) => {
+    const matchText = item.designation.toLowerCase().includes(catalogSearch.toLowerCase());
+    const matchCat = catalogCatFilter === 'Toutes' || item.category === catalogCatFilter;
+    return matchText && matchCat;
+  });
+
+  const totals = calculateTotals(currentQuote);
+
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-900 pb-20 md:pb-8">
+      {/* Barre supérieure */}
+      <header className="no-print sticky top-0 z-30 bg-slate-900 text-white shadow-md">
+        <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+          <div className="flex items-center gap-2.5 cursor-pointer" onClick={() => setActiveTab('dashboard')}>
+            <div className="w-9 h-9 rounded-xl bg-amber-500 flex items-center justify-center text-slate-900 shadow">
+              <Zap className="w-5 h-5 fill-current" />
+            </div>
+            <div>
+              <h1 className="font-bold text-base leading-tight">Devis Élec Pro</h1>
+              <p className="text-[11px] text-amber-400">Chiffrage Électrique • FCFA</p>
+            </div>
+          </div>
+
+          <nav className="hidden md:flex items-center gap-1">
+            {[
+              { id: 'dashboard', label: 'Tableau de bord', icon: FileText },
+              { id: 'editor', label: 'Éditeur Devis', icon: Edit3 },
+              { id: 'preview', label: 'Aperçu PDF', icon: Printer },
+              { id: 'catalog', label: 'Catalogue', icon: Package },
+              { id: 'clients', label: 'Clients', icon: Users },
+              { id: 'profile', label: 'Mon Entreprise', icon: Building2 }
+            ].map((tab) => {
+              const Icon = tab.icon;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition ${
+                    activeTab === tab.id
+                      ? 'bg-amber-500 text-slate-950 font-semibold'
+                      : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                  }`}
+                >
+                  <Icon className="w-4 h-4" />
+                  {tab.label}
+                </button>
+              );
+            })}
+          </nav>
+
+          <button
+            onClick={() => handleCreateNewQuote()}
+            className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold px-3.5 py-2 rounded-xl text-sm flex items-center gap-1.5 shadow transition"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Nouveau devis</span>
+          </button>
+        </div>
+      </header>
+
+      {/* Navigation mobile inférieure */}
+      <nav className="no-print md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 flex justify-around py-1.5 px-1 shadow-lg">
+        {[
+          { id: 'dashboard', label: 'Devis', icon: FileText },
+          { id: 'editor', label: 'Éditeur', icon: Edit3 },
+          { id: 'preview', label: 'PDF', icon: Printer },
+          { id: 'catalog', label: 'Catalogue', icon: Package },
+          { id: 'clients', label: 'Clients', icon: Users },
+          { id: 'profile', label: 'Profil', icon: Building2 }
+        ].map((tab) => {
+          const Icon = tab.icon;
+          const active = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`flex flex-col items-center justify-center py-1 px-2 rounded-lg text-[11px] font-medium ${
+                active ? 'text-amber-600 font-bold' : 'text-slate-500'
+              }`}
+            >
+              <Icon className={`w-5 h-5 mb-0.5 ${active ? 'text-amber-500' : ''}`} />
+              {tab.label}
+            </button>
+          );
+        })}
+      </nav>
+
+      <main className="max-w-6xl mx-auto px-4 py-6">
+        {storageWarning && (
+          <div role="alert" className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+            <strong>Attention : </strong>{storageWarning}
+          </div>
+        )}
+        {/* ================= TABLEAU DE BORD ================= */}
+        {activeTab === 'dashboard' && (
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                <p className="text-xs font-medium text-slate-500 uppercase">Devis en cours</p>
+                <p className="text-2xl font-bold text-slate-900 mt-1">
+                  {quotes.filter((q) => ['Brouillon', 'Envoyé'].includes(q.status)).length}
+                </p>
+              </div>
+              <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                <p className="text-xs font-medium text-slate-500 uppercase">Acceptés / Facturés</p>
+                <p className="text-2xl font-bold text-emerald-600 mt-1">
+                  {quotes.filter((q) => ['Accepté', 'Facturé'].includes(q.status)).length}
+                </p>
+              </div>
+              <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                <p className="text-xs font-medium text-slate-500 uppercase">Clients enregistrés</p>
+                <p className="text-2xl font-bold text-amber-600 mt-1">{clients.length}</p>
+              </div>
+            </div>
+
+            {/* Recherche et filtres */}
+            <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-3">
+              <div className="relative flex-1">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+                <input
+                  type="text"
+                  placeholder="Rechercher par client ou numéro (ex. DEV-AAAA-001)..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-amber-500"
+                />
+              </div>
+              <div className="flex gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+                {['Tous', 'Brouillon', 'Envoyé', 'Accepté', 'Refusé', 'Facturé'].map((st) => (
+                  <button
+                    key={st}
+                    onClick={() => setStatusFilter(st)}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap ${
+                      statusFilter === st
+                        ? 'bg-slate-900 text-white'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }`}
+                  >
+                    {st}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Liste des devis */}
+            <div className="space-y-3">
+              {filteredQuotes.map((q) => {
+                const qTot = calculateTotals(q);
+                return (
+                  <div
+                    key={q.id}
+                    className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:border-amber-400 transition flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                  >
+                    <div
+                      className="cursor-pointer flex-1"
+                      onClick={() => {
+                        setCurrentQuoteId(q.id);
+                        setActiveTab('editor');
+                      }}
+                    >
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-bold text-slate-900">{q.number}</span>
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-medium">
+                          {q.status}
+                        </span>
+                        <span className="text-xs text-slate-400">{q.date}</span>
+                      </div>
+                      <p className="font-semibold text-slate-800 mt-1">{q.clientName || 'Client non renseigné'}</p>
+                      <p className="text-xs text-slate-500">{q.siteAddress || 'Adresse du chantier non précisée'}</p>
+                    </div>
+
+                    <div className="flex items-center justify-between sm:justify-end gap-3 border-t sm:border-t-0 pt-3 sm:pt-0">
+                      <div className="text-left sm:text-right">
+                        <p className="text-xs text-slate-400">Net à payer</p>
+                        <p className="font-bold text-base text-slate-900">{formatFCFA(qTot.grandTotal)}</p>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          title="Modifier"
+                          onClick={() => {
+                            setCurrentQuoteId(q.id);
+                            setActiveTab('editor');
+                          }}
+                          className="p-2 rounded-xl bg-slate-100 hover:bg-amber-100 text-slate-700"
+                        >
+                          <Edit3 className="w-4 h-4" />
+                        </button>
+                        <button
+                          title="Aperçu PDF"
+                          onClick={() => {
+                            setCurrentQuoteId(q.id);
+                            setActiveTab('preview');
+                          }}
+                          className="p-2 rounded-xl bg-slate-100 hover:bg-amber-100 text-slate-700"
+                        >
+                          <Printer className="w-4 h-4" />
+                        </button>
+                        <button
+                          title="Dupliquer"
+                          onClick={() => handleDuplicateQuote(q)}
+                          className="p-2 rounded-xl bg-slate-100 hover:bg-amber-100 text-slate-700"
+                        >
+                          <Copy className="w-4 h-4" />
+                        </button>
+                        <button
+                          title="Supprimer"
+                          onClick={() => setQuotes((prev) => prev.filter((item) => item.id !== q.id))}
+                          className="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* ================= ÉDITEUR DE DEVIS ================= */}
+        {activeTab === 'editor' && currentQuote && (
+          <div className="space-y-6">
+            {/* En-tête devis & client */}
+            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+                <div className="flex items-center gap-3">
+                  <input
+                    type="text"
+                    value={currentQuote.number}
+                    onChange={(e) => updateCurrentQuote({ number: e.target.value })}
+                    className="font-bold text-lg text-slate-900 border-b border-dashed border-slate-300 focus:border-amber-500 focus:outline-none w-40"
+                  />
+                  <select
+                    value={currentQuote.status}
+                    onChange={(e) => updateCurrentQuote({ status: e.target.value })}
+                    className="text-xs font-semibold px-3 py-1.5 rounded-xl bg-amber-100 text-amber-900 border-0 focus:ring-2 focus:ring-amber-500"
+                  >
+                    {['Brouillon', 'Envoyé', 'Accepté', 'Refusé', 'Facturé'].map((st) => (
+                      <option key={st} value={st}>{st}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  {currentQuote.type === 'Devis' && (
+                    <button
+                      onClick={() => handleConvertToInvoice(currentQuote)}
+                      className="text-xs font-semibold px-3 py-2 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200"
+                    >
+                      Convertir en Facture
+                    </button>
+                  )}
+                  <button
+                    onClick={() => setActiveTab('preview')}
+                    className="text-xs font-semibold px-3.5 py-2 rounded-xl bg-slate-900 text-white hover:bg-slate-800 flex items-center gap-1.5"
+                  >
+                    <Printer className="w-4 h-4" />
+                    <span>Voir PDF</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1">Client / Entreprise</label>
+                  <div className="flex gap-1.5">
+                    <input
+                      type="text"
+                      value={currentQuote.clientName}
+                      onChange={(e) => updateCurrentQuote({ clientName: e.target.value })}
+                      placeholder="Nom du client"
+                      className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"
+                    />
+                    {clients.length > 0 && (
+                      <select
+                        value=""
+                        onChange={(e) => {
+                          const c = clients.find((item) => item.id === e.target.value);
+                          if (c) {
+                            updateCurrentQuote({
+                              clientId: c.id,
+                              clientName: c.name,
+                              clientPhone: c.phone,
+                              siteAddress: c.address
+                            });
+                          }
+                        }}
+                        className="px-2 py-2 rounded-xl border border-slate-200 text-xs bg-slate-50"
+                        title="Choisir un client enregistré"
+                      >
+                        <option value="">Carnet...</option>
+                        {clients.map((c) => (
+                          <option key={c.id} value={c.id}>{c.name}</option>
+                        ))}
+                      </select>
+                    )}
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1">Téléphone / WhatsApp</label>
+                  <input
+                    type="text"
+                    value={currentQuote.clientPhone}
+                    onChange={(e) => updateCurrentQuote({ clientPhone: e.target.value })}
+                    placeholder="+221 77 000 00 00"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1">Adresse du chantier</label>
+                  <input
+                    type="text"
+                    value={currentQuote.siteAddress}
+                    onChange={(e) => updateCurrentQuote({ siteAddress: e.target.value })}
+                    placeholder="Quartier, Ville..."
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Bascule Mode Libre / Assistant Pièce par Pièce */}
+            <div className="flex gap-2 bg-slate-200/70 p-1 rounded-2xl w-fit">
+              <button
+                onClick={() => setEditorMode('libre')}
+                className={`px-4 py-2 rounded-xl text-xs font-semibold transition ${
+                  editorMode === 'libre' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
+                }`}
+              >
+                Mode Libre (Catalogue)
+              </button>
+              <button
+                onClick={() => setEditorMode('pieces')}
+                className={`px-4 py-2 rounded-xl text-xs font-semibold transition ${
+                  editorMode === 'pieces' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
+                }`}
+              >
+                Assistant Pièce par Pièce
+              </button>
+            </div>
+
+            {/* Assistant Pièce par Pièce */}
+            {editorMode === 'pieces' && (
+              <div className="bg-amber-50/70 border border-amber-200 p-5 rounded-2xl space-y-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="font-bold text-slate-900 text-sm">Estimation rapide par pièce</h3>
+                    <p className="text-xs text-slate-600">Indiquez les points par pièce pour générer automatiquement les fils, tubes annelés, boîtes et appareillages.</p>
+                  </div>
+                  <button
+                    onClick={() => setRooms((r) => [...r, { id: 'r-' + Date.now(), name: `Pièce ${r.length + 1}`, lights: 1, sockets: 2, ac: 0, waterHeater: 0 }])}
+                    className="px-3 py-1.5 bg-white border border-amber-300 rounded-xl text-xs font-semibold text-amber-900 hover:bg-amber-100"
+                  >
+                    + Ajouter une pièce
+                  </button>
+                </div>
+
+                <div className="space-y-2">
+                  {rooms.map((room, idx) => (
+                    <div key={room.id} className="bg-white p-3 rounded-xl border border-amber-200/80 grid grid-cols-2 sm:grid-cols-6 gap-2 items-center">
+                      <input
+                        type="text"
+                        value={room.name}
+                        onChange={(e) => setRooms((prev) => prev.map((r, i) => (i === idx ? { ...r, name: e.target.value } : r)))}
+                        className="col-span-2 sm:col-span-2 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-medium"
+                      />
+                      <div>
+                        <label className="block text-[10px] text-slate-500">Points lum.</label>
+                        <input
+                          type="number"
+                          min="0"
+                          value={room.lights}
+                          onChange={(e) => setRooms((prev) => prev.map((r, i) => (i === idx ? { ...r, lights: Number(e.target.value) } : r)))}
+                          className="w-full px-2 py-1 rounded-lg border border-slate-200 text-xs"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] text-slate-500">Prises 16A</label>
+                        <input
+                          type="number"
+                          min="0"
+                          value={room.sockets}
+                          onChange={(e) => setRooms((prev) => prev.map((r, i) => (i === idx ? { ...r, sockets: Number(e.target.value) } : r)))}
+                          className="w-full px-2 py-1 rounded-lg border border-slate-200 text-xs"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] text-slate-500">Prises Clim</label>
+                        <input
+                          type="number"
+                          min="0"
+                          value={room.ac}
+                          onChange={(e) => setRooms((prev) => prev.map((r, i) => (i === idx ? { ...r, ac: Number(e.target.value) } : r)))}
+                          className="w-full px-2 py-1 rounded-lg border border-slate-200 text-xs"
+                        />
+                      </div>
+                      <div className="flex items-end gap-1">
+                        <div className="flex-1">
+                          <label className="block text-[10px] text-slate-500">Chauffe-eau</label>
+                          <input
+                            type="number"
+                            min="0"
+                            value={room.waterHeater}
+                            onChange={(e) => setRooms((prev) => prev.map((r, i) => (i === idx ? { ...r, waterHeater: Number(e.target.value) } : r)))}
+                            className="w-full px-2 py-1 rounded-lg border border-slate-200 text-xs"
+                          />
+                        </div>
+                        <button
+                          onClick={() => setRooms((prev) => prev.filter((_, i) => i !== idx))}
+                          className="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <button
+                  onClick={applyRoomEstimation}
+                  className="w-full sm:w-auto px-4 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-xs shadow"
+                >
+                  Générer et ajouter le matériel au devis
+                </button>
+              </div>
+            )}
+
+            {/* Sélecteur rapide d'articles du catalogue */}
+            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <h3 className="font-bold text-slate-900 text-sm">Fournitures & Matériel électrique</h3>
+                <div className="flex gap-2">
+                  <div className="relative flex-1 sm:w-64">
+                    <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+                    <input
+                      type="text"
+                      placeholder="Ajouter depuis le catalogue..."
+                      value={pickerSearch}
+                      onChange={(e) => setPickerSearch(e.target.value)}
+                      className="w-full pl-9 pr-3 py-1.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-amber-500"
+                    />
+                  </div>
+                  <button
+                    onClick={() =>
+                      updateCurrentQuote((q) => ({
+                        ...q,
+                        lines: [
+                          ...q.lines,
+                          {
+                            id: 'l-' + Date.now(),
+                            catalogId: null,
+                            category: '3. Appareillage',
+                            designation: 'Article personnalisé',
+                            unit: 'U',
+                            qty: 1,
+                            unitPrice: 0
+                          }
+                        ]
+                      }))
+                    }
+                    className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-800 whitespace-nowrap"
+                  >
+                    + Ligne libre
+                  </button>
+                </div>
+              </div>
+
+              {pickerSearch.trim() !== '' && (
+                <div className="max-h-52 overflow-y-auto border border-amber-200 rounded-xl divide-y divide-slate-100 bg-amber-50/30">
+                  {catalog
+                    .filter((c) => c.designation.toLowerCase().includes(pickerSearch.toLowerCase()))
+                    .slice(0, 12)
+                    .map((item) => (
+                      <div
+                        key={item.id}
+                        onClick={() => {
+                          updateCurrentQuote((q) => ({
+                            ...q,
+                            lines: [
+                              ...q.lines,
+                              {
+                                id: 'l-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                                catalogId: item.id,
+                                category: item.category,
+                                designation: item.designation,
+                                unit: item.unit,
+                                qty: 1,
+                                unitPrice: item.unitPrice
+                              }
+                            ]
+                          }));
+                          setPickerSearch('');
+                        }}
+                        className="p-2.5 hover:bg-amber-100/70 cursor-pointer flex items-center justify-between text-xs"
+                      >
+                        <div>
+                          <span className="font-semibold text-slate-900">{item.designation}</span>
+                          <span className="ml-2 text-[11px] text-slate-500">({item.category})</span>
+                        </div>
+                        <span className="font-bold text-amber-700 whitespace-nowrap">
+                          {formatFCFA(item.unitPrice)} / {item.unit}
+                        </span>
+                      </div>
+                    ))}
+                </div>
+              )}
+
+              {/* Lignes du devis */}
+              {currentQuote.lines.length === 0 ? (
+                <div className="text-center py-8 text-slate-400 text-sm border border-dashed border-slate-200 rounded-xl">
+                  Aucune fourniture ajoutée. Recherchez un article ci-dessus ou utilisez l’assistant Pièce par pièce.
+                </div>
+              ) : (
+                <div className="space-y-2.5">
+                  {currentQuote.lines.map((line) => (
+                    <div
+                      key={line.id}
+                      className="p-3 rounded-xl border border-slate-200 bg-slate-50/60 flex flex-col md:flex-row md:items-center justify-between gap-3"
+                    >
+                      <div className="flex-1 space-y-1.5">
+                        <input
+                          type="text"
+                          value={line.designation}
+                          onChange={(e) =>
+                            updateCurrentQuote((q) => ({
+                              ...q,
+                              lines: q.lines.map((l) => (l.id === line.id ? { ...l, designation: e.target.value } : l))
+                            }))
+                          }
+                          className="w-full font-semibold text-sm text-slate-900 bg-transparent border-b border-transparent focus:border-amber-500 focus:outline-none"
+                        />
+
+                        {isCableOrConduit(line) && (
+                          <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5 text-[11px]">
+                            <button
+                              type="button"
+                              onClick={() => handleToggleUnitMode(line.id, 'Rouleau (100m)')}
+                              className={`px-2 py-0.5 rounded-md font-medium transition ${
+                                line.unit === 'Rouleau (100m)'
+                                  ? 'bg-amber-500 text-slate-950 font-semibold'
+                                  : 'text-slate-600 hover:text-slate-900'
+                              }`}
+                            >
+                              Rouleau (100m)
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleToggleUnitMode(line.id, 'm')}
+                              className={`px-2 py-0.5 rounded-md font-medium transition ${
+                                line.unit === 'm'
+                                  ? 'bg-amber-500 text-slate-950 font-semibold'
+                                  : 'text-slate-600 hover:text-slate-900'
+                              }`}
+                            >
+                              Mètre (m)
+                            </button>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
+                        <div className="w-20">
+                          <label className="block text-[10px] text-slate-500">Qté ({line.unit})</label>
+                          <input
+                            type="number"
+                            min="1"
+                            value={line.qty}
+                            onChange={(e) =>
+                              updateCurrentQuote((q) => ({
+                                ...q,
+                                lines: q.lines.map((l) =>
+                                  l.id === line.id ? { ...l, qty: Math.max(0, Number(e.target.value)) } : l
+                                )
+                              }))
+                            }
+                            className="w-full px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold"
+                          />
+                        </div>
+
+                        <div className="w-28">
+                          <label className="block text-[10px] text-slate-500">P.U. (FCFA)</label>
+                          <input
+                            type="number"
+                            min="0"
+                            value={line.unitPrice}
+                            onChange={(e) =>
+                              updateCurrentQuote((q) => ({
+                                ...q,
+                                lines: q.lines.map((l) =>
+                                  l.id === line.id ? { ...l, unitPrice: Math.max(0, Number(e.target.value)) } : l
+                                )
+                              }))
+                            }
+                            className="w-full px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold"
+                          />
+                        </div>
+
+                        <div className="w-28 text-right">
+                          <span className="block text-[10px] text-slate-400">Total</span>
+                          <span className="font-bold text-xs text-slate-900">
+                            {formatFCFA(line.qty * line.unitPrice)}
+                          </span>
+                        </div>
+
+                        <button
+                          onClick={() =>
+                            updateCurrentQuote((q) => ({
+                              ...q,
+                              lines: q.lines.filter((l) => l.id !== line.id)
+                            }))
+                          }
+                          className="p-2 text-rose-500 hover:bg-rose-50 rounded-lg"
+                          title="Supprimer la ligne"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Main-d'œuvre & Récapitulatif financier */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                <h3 className="font-bold text-slate-900 text-sm">Main-d’œuvre & Options du devis</h3>
+
+                <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-slate-700">Main-d’œuvre (FCFA)</span>
+                    <label className="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={currentQuote.laborUsePercent}
+                        onChange={(e) => updateCurrentQuote({ laborUsePercent: e.target.checked })}
+                        className="rounded text-amber-500 focus:ring-amber-500"
+                      />
+                      <span>Calculer en % du matériel</span>
+                    </label>
+                  </div>
+
+                  {!currentQuote.laborUsePercent ? (
+                    <input
+                      type="number"
+                      min="0"
+                      value={currentQuote.laborDirectAmount}
+                      onChange={(e) => updateCurrentQuote({ laborDirectAmount: Math.max(0, Number(e.target.value)) })}
+                      placeholder="Montant direct de la main-d'œuvre..."
+                      className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-bold"
+                    />
+                  ) : (
+                    <div className="flex items-center gap-3">
+                      <input
+                        type="number"
+                        min="0"
+                        max="200"
+                        value={currentQuote.laborPercent}
+                        onChange={(e) => updateCurrentQuote({ laborPercent: Math.max(0, Number(e.target.value)) })}
+                        className="w-24 px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-bold"
+                      />
+                      <span className="text-xs text-slate-600">
+                        % du matériel = <strong>{formatFCFA(totals.laborTotal)}</strong>
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">Acompte démarrage (%)</label>
+                    <input
+                      type="number"
+                      min="0"
+                      max="100"
+                      value={currentQuote.depositPercent}
+                      onChange={(e) => updateCurrentQuote({ depositPercent: Number(e.target.value) })}
+                      className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"
+                    />
+                  </div>
+                  <div className="flex flex-col justify-center space-y-2 pt-4">
+                    <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={currentQuote.enableTva}
+                        onChange={(e) => updateCurrentQuote({ enableTva: e.target.checked })}
+                        className="rounded text-amber-500"
+                      />
+                      <span>Appliquer TVA (18 %)</span>
+                    </label>
+                    <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={currentQuote.showUnitPrices}
+                        onChange={(e) => updateCurrentQuote({ showUnitPrices: e.target.checked })}
+                        className="rounded text-amber-500"
+                      />
+                      <span>Afficher prix unitaires au client</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-slate-900 text-white p-5 rounded-2xl shadow-sm flex flex-col justify-between space-y-4">
+                <div className="space-y-2.5 text-sm">
+                  <div className="flex justify-between text-slate-300">
+                    <span>Sous-total Fournitures</span>
+                    <span className="font-semibold text-white">{formatFCFA(totals.matTotal)}</span>
+                  </div>
+                  <div className="flex justify-between text-slate-300">
+                    <span>Sous-total Main-d’œuvre</span>
+                    <span className="font-semibold text-white">{formatFCFA(totals.laborTotal)}</span>
+                  </div>
+                  {currentQuote.enableTva && (
+                    <div className="flex justify-between text-slate-300">
+                      <span>TVA (18 %)</span>
+                      <span className="font-semibold text-white">{formatFCFA(totals.tvaAmount)}</span>
+                    </div>
+                  )}
+                  <div className="border-t border-slate-700 pt-3 flex justify-between items-center">
+                    <span className="font-bold text-base">NET À PAYER</span>
+                    <span className="font-extrabold text-xl text-amber-400">{formatFCFA(totals.grandTotal)}</span>
+                  </div>
+                  <div className="flex justify-between text-xs text-amber-300/90 pt-1">
+                    <span>Avance / Acompte ({currentQuote.depositPercent} %)</span>
+                    <span className="font-bold">{formatFCFA(totals.depositAmount)}</span>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 pt-2">
+                  <button
+                    onClick={() => setActiveTab('preview')}
+                    className="py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5"
+                  >
+                    <Printer className="w-4 h-4" />
+                    <span>Aperçu PDF</span>
+                  </button>
+                  <button
+                    onClick={() => handleWhatsAppShare(currentQuote)}
+                    className="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-1.5"
+                  >
+                    <Share2 className="w-4 h-4" />
+                    <span>Envoyer WhatsApp</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ================= APERÇU PDF / IMPRESSION ================= */}
+        {activeTab === 'preview' && currentQuote && (
+          <div className="space-y-4">
+            <div className="no-print flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+              <button
+                onClick={() => setActiveTab('editor')}
+                className="text-xs font-semibold px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800"
+              >
+                ← Retour à l’éditeur
+              </button>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => handleWhatsAppShare(currentQuote)}
+                  className="text-xs font-bold px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white flex items-center gap-1.5"
+                >
+                  <Share2 className="w-4 h-4" />
+                  <span>Partager sur WhatsApp</span>
+                </button>
+                <button
+                  onClick={() => window.print()}
+                  className="text-xs font-bold px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 flex items-center gap-1.5 shadow"
+                >
+                  <Printer className="w-4 h-4" />
+                  <span>Imprimer / Enregistrer PDF</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Feuille A4 */}
+            <div className="bg-white p-6 sm:p-10 rounded-2xl border border-slate-200 shadow-sm max-w-4xl mx-auto space-y-6">
+              {/* En-tête document */}
+              <div className="flex flex-col sm:flex-row justify-between items-start gap-6 border-b-2 border-slate-900 pb-6">
+                <div className="flex items-start gap-4">
+                  {profile.logo ? (
+                    <img src={profile.logo} alt="Logo" className="w-16 h-16 object-contain rounded-lg border border-slate-200" />
+                  ) : (
+                    <div className="w-14 h-14 rounded-xl bg-amber-500 flex items-center justify-center text-slate-950 shrink-0">
+                      <Zap className="w-8 h-8 fill-current" />
+                    </div>
+                  )}
+                  <div>
+                    <h2 className="text-xl font-extrabold text-slate-900">{profile.companyName}</h2>
+                    <p className="text-xs text-slate-600 mt-0.5">{profile.address}</p>
+                    <p className="text-xs text-slate-600">Tél / WhatsApp : {profile.phone}</p>
+                    {(profile.ninea || profile.rc) && (
+                      <p className="text-[11px] text-slate-500 mt-1">
+                        {profile.ninea && `NINEA : ${profile.ninea} `}
+                        {profile.rc && `• RC : ${profile.rc}`}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="sm:text-right">
+                  <span className="inline-block px-3 py-1 rounded-lg bg-slate-900 text-amber-400 font-bold text-sm uppercase tracking-wide">
+                    {currentQuote.type}
+                  </span>
+                  <p className="font-bold text-base text-slate-900 mt-1">{currentQuote.number}</p>
+                  <p className="text-xs text-slate-500">Date : {currentQuote.date}</p>
+                  <p className="text-xs text-slate-500">Validité : {profile.validityDays} jours</p>
+                </div>
+              </div>
+
+              {/* Encadré Client */}
+              <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                <p className="text-[11px] font-bold uppercase text-slate-400">Client & Chantier</p>
+                <p className="font-bold text-sm text-slate-900 mt-0.5">{currentQuote.clientName || 'Client'}</p>
+                <p className="text-xs text-slate-600">{currentQuote.siteAddress}</p>
+                <p className="text-xs text-slate-600">Tél : {currentQuote.clientPhone}</p>
+              </div>
+
+              {/* Tableau des fournitures */}
+              {currentQuote.showUnitPrices ? (
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="bg-slate-900 text-white">
+                      <th className="py-2.5 px-3 rounded-tl-lg">Désignation</th>
+                      <th className="py-2.5 px-2 text-center">Unité</th>
+                      <th className="py-2.5 px-2 text-center">Qté</th>
+                      <th className="py-2.5 px-3 text-right">P.U.</th>
+                      <th className="py-2.5 px-3 text-right rounded-tr-lg">Total</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200">
+                    {currentQuote.lines.map((line) => (
+                      <tr key={line.id}>
+                        <td className="py-2.5 px-3 font-medium text-slate-800">{line.designation}</td>
+                        <td className="py-2.5 px-2 text-center text-slate-600">{line.unit}</td>
+                        <td className="py-2.5 px-2 text-center font-semibold">{line.qty}</td>
+                        <td className="py-2.5 px-3 text-right text-slate-600">{formatFCFA(line.unitPrice)}</td>
+                        <td className="py-2.5 px-3 text-right font-bold text-slate-900">
+                          {formatFCFA(line.qty * line.unitPrice)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              ) : (
+                /* Mode Forfait global par lot */
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="bg-slate-900 text-white">
+                      <th className="py-2.5 px-3 rounded-tl-lg">Lot / Désignation des fournitures</th>
+                      <th className="py-2.5 px-3 text-right rounded-tr-lg">Forfait Lot</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200">
+                    {categories.map((cat) => {
+                      const catLines = currentQuote.lines.filter((l) => l.category === cat);
+                      if (catLines.length === 0) return null;
+                      const catTotal = catLines.reduce((s, l) => s + l.qty * l.unitPrice, 0);
+                      return (
+                        <tr key={cat}>
+                          <td className="py-3 px-3">
+                            <p className="font-bold text-slate-900">{cat}</p>
+                            <p className="text-[11px] text-slate-500 mt-0.5">
+                              {catLines.map((l) => `${l.designation} (${l.qty} ${l.unit})`).join(' • ')}
+                            </p>
+                          </td>
+                          <td className="py-3 px-3 text-right font-bold text-slate-900 whitespace-nowrap">
+                            {formatFCFA(catTotal)}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              )}
+
+              {/* Totaux et signatures */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4 border-t border-slate-200">
+                <div className="space-y-3 text-xs text-slate-600">
+                  <div>
+                    <p className="font-bold text-slate-800">Conditions de règlement :</p>
+                    <p>{profile.paymentTerms}</p>
+                  </div>
+                  <div className="border border-dashed border-slate-300 rounded-xl p-4 h-24">
+                    <p className="text-[11px] font-semibold text-slate-500">Bon pour accord — Date et signature du client :</p>
+                  </div>
+                </div>
+
+                <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2 text-xs">
+                  <div className="flex justify-between">
+                    <span className="text-slate-600">Total Fournitures :</span>
+                    <span className="font-bold text-slate-900">{formatFCFA(totals.matTotal)}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-600">Main-d’œuvre :</span>
+                    <span className="font-bold text-slate-900">{formatFCFA(totals.laborTotal)}</span>
+                  </div>
+                  {currentQuote.enableTva && (
+                    <div className="flex justify-between">
+                      <span className="text-slate-600">TVA (18 %) :</span>
+                      <span className="font-bold text-slate-900">{formatFCFA(totals.tvaAmount)}</span>
+                    </div>
+                  )}
+                  <div className="border-t border-slate-300 pt-2 flex justify-between text-sm font-extrabold text-slate-900">
+                    <span>NET À PAYER :</span>
+                    <span>{formatFCFA(totals.grandTotal)}</span>
+                  </div>
+                  <div className="flex justify-between text-amber-800 font-semibold pt-1">
+                    <span>Acompte démarrage ({currentQuote.depositPercent} %) :</span>
+                    <span>{formatFCFA(totals.depositAmount)}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ================= CATALOGUE MATÉRIEL ================= */}
+        {activeTab === 'catalog' && (
+          <div className="space-y-6">
+            <form onSubmit={handleAddCatalogItem} className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+              <h3 className="font-bold text-slate-900 text-sm">Ajouter un article personnalisé au catalogue</h3>
+              <div className="grid grid-cols-1 sm:grid-cols-5 gap-3">
+                <select
+                  value={newCatItem.category}
+                  onChange={(e) => setNewCatItem({ ...newCatItem, category: e.target.value })}
+                  className="px-3 py-2 rounded-xl border border-slate-200 text-xs"
+                >
+                  {categories.map((c) => (
+                    <option key={c} value={c}>{c}</option>
+                  ))}
+                </select>
+                <input
+                  type="text"
+                  placeholder="Désignation de l'article..."
+                  value={newCatItem.designation}
+                  onChange={(e) => setNewCatItem({ ...newCatItem, designation: e.target.value })}
+                  className="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-200 text-xs"
+                  required
+                />
+                <select
+                  value={newCatItem.unit}
+                  onChange={(e) => setNewCatItem({ ...newCatItem, unit: e.target.value })}
+                  className="px-3 py-2 rounded-xl border border-slate-200 text-xs"
+                >
+                  {['U', 'Rouleau (100m)', 'm', 'Ens', 'Boîte'].map((u) => (
+                    <option key={u} value={u}>{u}</option>
+                  ))}
+                </select>
+                <div className="flex gap-2">
+                  <input
+                    type="number"
+                    placeholder="Prix FCFA"
+                    value={newCatItem.unitPrice}
+                    onChange={(e) => setNewCatItem({ ...newCatItem, unitPrice: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"
+                    required
+                  />
+                  <button type="submit" className="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs">
+                    Ajouter
+                  </button>
+                </div>
+              </div>
+            </form>
+
+            <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+              <div className="flex flex-col sm:flex-row gap-3">
+                <div className="relative flex-1">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+                  <input
+                    type="text"
+                    placeholder="Rechercher dans le catalogue (tube annelé, niche, câble, disjoncteur...)..."
+                    value={catalogSearch}
+                    onChange={(e) => setCatalogSearch(e.target.value)}
+                    className="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 text-xs"
+                  />
+                </div>
+                <select
+                  value={catalogCatFilter}
+                  onChange={(e) => setCatalogCatFilter(e.target.value)}
+                  className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium"
+                >
+                  <option value="Toutes">Toutes les catégories ({catalog.length})</option>
+                  {categories.map((c) => (
+                    <option key={c} value={c}>{c}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="divide-y divide-slate-100">
+                {filteredCatalog.map((item) => (
+                  <div key={item.id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                      <p className="font-semibold text-sm text-slate-900">{item.designation}</p>
+                      <p className="text-[11px] text-slate-500">{item.category} • Unité : {item.unit}</p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs text-slate-400">Tarif :</span>
+                      <input
+                        type="number"
+                        value={item.unitPrice}
+                        onChange={(e) => {
+                          const val = Math.max(0, Number(e.target.value));
+                          setCatalog((prev) => prev.map((c) => (c.id === item.id ? { ...c, unitPrice: val } : c)));
+                        }}
+                        className="w-28 px-2.5 py-1.5 rounded-lg border border-slate-200 text-right font-bold text-xs focus:border-amber-500 focus:outline-none"
+                      />
+                      <span className="text-xs font-semibold text-slate-600">FCFA</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ================= RÉPERTOIRE CLIENTS ================= */}
+        {activeTab === 'clients' && (
+          <div className="space-y-6">
+            <form onSubmit={handleAddClient} className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+              <h3 className="font-bold text-slate-900 text-sm">Enregistrer un nouveau client</h3>
+              <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                <input
+                  type="text"
+                  placeholder="Nom ou Entreprise"
+                  value={newClient.name}
+                  onChange={(e) => setNewClient({ ...newClient, name: e.target.value })}
+                  className="px-3 py-2 rounded-xl border border-slate-200 text-xs"
+                  required
+                />
+                <input
+                  type="text"
+                  placeholder="Téléphone (+221...)"
+                  value={newClient.phone}
+                  onChange={(e) => setNewClient({ ...newClient, phone: e.target.value })}
+                  className="px-3 py-2 rounded-xl border border-slate-200 text-xs"
+                />
+                <input
+                  type="text"
+                  placeholder="Adresse / Quartier"
+                  value={newClient.address}
+                  onChange={(e) => setNewClient({ ...newClient, address: e.target.value })}
+                  className="px-3 py-2 rounded-xl border border-slate-200 text-xs"
+                />
+                <button type="submit" className="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs">
+                  Enregistrer le client
+                </button>
+              </div>
+            </form>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {clients.map((cli) => {
+                const clientQuotes = quotes.filter((q) => q.clientName === cli.name || q.clientId === cli.id);
+                return (
+                  <div key={cli.id} className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                    <div className="flex justify-between items-start">
+                      <div>
+                        <h4 className="font-bold text-slate-900">{cli.name}</h4>
+                        <p className="text-xs text-slate-600">{cli.phone}</p>
+                        <p className="text-xs text-slate-500">{cli.address}</p>
+                      </div>
+                      <button
+                        onClick={() => handleCreateNewQuote(cli)}
+                        className="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-semibold"
+                      >
+                        + Devis
+                      </button>
+                    </div>
+                    <div className="border-t border-slate-100 pt-2 text-xs text-slate-500">
+                      Historique : <strong>{clientQuotes.length}</strong> document(s)
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* ================= PROFIL ENTREPRISE ================= */}
+        {activeTab === 'profile' && (
+          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm max-w-2xl mx-auto space-y-5">
+            <h3 className="font-bold text-slate-900 text-base">Informations professionnelles de l’artisan</h3>
+
+            <div className="flex items-center gap-4">
+              {profile.logo ? (
+                <div className="relative">
+                  <img src={profile.logo} alt="Logo entreprise" className="w-20 h-20 object-contain rounded-xl border border-slate-200" />
+                  <button
+                    onClick={() => setProfile({ ...profile, logo: '' })}
+                    className="absolute -top-2 -right-2 bg-rose-500 text-white rounded-full p-1"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </div>
+              ) : (
+                <div className="w-20 h-20 rounded-xl bg-slate-100 border border-dashed border-slate-300 flex items-center justify-center text-slate-400 text-xs text-center p-2">
+                  Aucun logo
+                </div>
+              )}
+              <div>
+                <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">
+                  <Upload className="w-4 h-4" />
+                  <span>Importer un logo (Galerie / Photo)</span>
+                  <input type="file" accept="image/*" onChange={handleLogoUpload} className="hidden" />
+                </label>
+                <p className="text-[11px] text-slate-500 mt-1">Stocké localement pour l’impression PDF hors-ligne.</p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Nom de l’entreprise / Artisan</label>
+                <input
+                  type="text"
+                  value={profile.companyName}
+                  onChange={(e) => setProfile({ ...profile, companyName: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Téléphone / WhatsApp (+221)</label>
+                <input
+                  type="text"
+                  value={profile.phone}
+                  onChange={(e) => setProfile({ ...profile, phone: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="block font-semibold text-slate-700 mb-1">Adresse / Quartier / Ville</label>
+                <input
+                  type="text"
+                  value={profile.address}
+                  onChange={(e) => setProfile({ ...profile, address: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">NINEA (optionnel)</label>
+                <input
+                  type="text"
+                  value={profile.ninea}
+                  onChange={(e) => setProfile({ ...profile, ninea: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Registre de Commerce RC (optionnel)</label>
+                <input
+                  type="text"
+                  value={profile.rc}
+                  onChange={(e) => setProfile({ ...profile, rc: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="block font-semibold text-slate-700 mb-1">Conditions de paiement par défaut</label>
+                <textarea
+                  rows="2"
+                  value={profile.paymentTerms}
+                  onChange={(e) => setProfile({ ...profile, paymentTerms: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200"
+                />
+              </div>
+            </div>
+
+            <div className="border-t border-slate-200 pt-5 space-y-3">
+              <div>
+                <h4 className="font-bold text-slate-900 text-sm">Sauvegarde des données</h4>
+                <p className="text-xs text-slate-500 mt-1">Les données sont conservées sur cet appareil. Exportez régulièrement une copie pour éviter toute perte en cas de changement de téléphone ou de navigateur.</p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" onClick={handleExportBackup} className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">
+                  Exporter une sauvegarde
+                </button>
+                <label className="cursor-pointer px-4 py-2 rounded-xl bg-amber-100 text-amber-900 text-xs font-semibold hover:bg-amber-200">
+                  Restaurer une sauvegarde
+                  <input type="file" accept="application/json,.json" onChange={handleImportBackup} className="hidden" />
+                </label>
+              </div>
+            </div>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}

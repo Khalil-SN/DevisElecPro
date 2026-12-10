@@ -41,6 +41,9 @@ Depuis l'onglet **Profil**, utilisez **Exporter une sauvegarde** pour téléchar
 
 - Les devis acceptés peuvent être convertis en factures.
 - La conversion crée une facture distincte liée au devis d'origine : le devis initial reste dans l'historique.
+- Sur chaque facture, enregistrez les paiements partiels ou complets avec date, mode (espèces, Wave, Orange Money, virement, chèque, autre) et note facultative.
+- Le tableau de bord calcule le reste à encaisser. Les montants reçus et le solde restant apparaissent également dans le PDF de facture.
+- Les paiements sont plafonnés au solde restant pour empêcher un encaissement supérieur au montant de la facture.
 - Les documents partagent le même moteur de génération PDF pour le téléchargement/impression et le partage WhatsApp.
 - Les numéros de documents sont générés par type et par année. Vérifiez les numéros avant émission si plusieurs appareils créent des documents simultanément.
 

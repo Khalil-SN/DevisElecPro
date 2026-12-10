@@ -425,17 +425,24 @@ export default function App() {
       `Acompte démarrage (${quote.depositPercent}%) : *${formatFCFA(totals.depositAmount)}*`,
       `------------------------`,
       `Contact : ${profile.phone}`
-    ].filter(Boolean).join('\n');
+    ].filter(Boolean).join('\\n');
 
     try {
       const pdfFile = await createQuotePdf(quote);
+
       if (navigator.share && navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
-        await navigator.share({
-          files: [pdfFile],
-          title: `${quote.type} ${quote.number}`,
-          text: msg
-        });
-        return;
+        try {
+          await navigator.share({
+            files: [pdfFile],
+            title: `${quote.type} ${quote.number}`,
+            text: msg
+          });
+          return;
+        } catch (shareError) {
+          if (shareError?.name === 'AbortError') return;
+          // Si le partage natif est refusé par le navigateur, on passe au téléchargement.
+          console.warn('Partage natif indisponible, téléchargement du PDF :', shareError);
+        }
       }
 
       // Repli : télécharge le PDF, puis ouvre WhatsApp pour joindre le fichier depuis Fichiers.
@@ -448,15 +455,14 @@ export default function App() {
       link.remove();
       window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
 
-      const fallbackMessage = `${msg}\n\nLe PDF ${pdfFile.name} a été téléchargé. Joignez-le à ce message depuis WhatsApp.`;
+      const fallbackMessage = `${msg}\\n\\nLe PDF ${pdfFile.name} a été téléchargé. Joignez-le à ce message depuis WhatsApp.`;
       const url = phoneClean
         ? `https://wa.me/${phoneClean}?text=${encodeURIComponent(fallbackMessage)}`
         : `https://wa.me/?text=${encodeURIComponent(fallbackMessage)}`;
       window.location.href = url;
     } catch (error) {
-      if (error?.name === 'AbortError') return;
-      console.error('Erreur de génération ou de partage PDF :', error);
-      window.alert("Impossible de créer ou partager le PDF. Utilisez « Imprimer / Enregistrer PDF » pour l'enregistrer.");
+      console.error('Erreur de génération du PDF :', error);
+      window.alert("Impossible de créer le PDF. Utilisez « Imprimer / Enregistrer PDF » pour l'enregistrer.");
     }
   };
 

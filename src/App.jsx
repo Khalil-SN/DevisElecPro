@@ -157,6 +157,7 @@ export default function App() {
   const [syncEnabled, setSyncEnabled] = useState(false);
   const [syncStatus, setSyncStatus] = useState('Connexion à Supabase…');
   const [syncConflict, setSyncConflict] = useState(false);
+  const [syncRetryTick, setSyncRetryTick] = useState(0);
   const syncUpdatedAtRef = useRef(null);
   const syncBusyRef = useRef(false);
   const [authMode, setAuthMode] = useState('login');
@@ -725,7 +726,10 @@ export default function App() {
     if (!user || !dataReady || !syncEnabled || syncConflict) return undefined;
     const payload = { profile, catalog, clients, quotes };
     const timer = setTimeout(async () => {
-      if (syncBusyRef.current) return;
+      if (syncBusyRef.current) {
+        setTimeout(() => setSyncRetryTick((tick) => tick + 1), 250);
+        return;
+      }
       syncBusyRef.current = true;
       setSyncStatus('Synchronisation…');
       const nextUpdatedAt = new Date().toISOString();
@@ -771,7 +775,7 @@ export default function App() {
       }
     }, 700);
     return () => clearTimeout(timer);
-  }, [user?.id, dataReady, syncEnabled, syncConflict, profile, catalog, clients, quotes]);
+  }, [user?.id, dataReady, syncEnabled, syncConflict, syncRetryTick, profile, catalog, clients, quotes]);
 
   const categories = [
     '1. Tableau & Protection',

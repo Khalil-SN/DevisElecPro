@@ -1220,7 +1220,7 @@ export default function App() {
                     onChange={(e) => updateCurrentQuote({ status: e.target.value })}
                     className="text-xs font-semibold px-3 py-1.5 rounded-xl bg-amber-100 text-amber-900 border-0 focus:ring-2 focus:ring-amber-500"
                   >
-                    {['Brouillon', 'Envoyé', 'Accepté', 'Refusé', 'Facturé'].map((st) => (
+                    {['Brouillon', 'Envoyé', 'Accepté', 'Refusé', 'Facturé', 'Partiellement payée', 'Payée'].map((st) => (
                       <option key={st} value={st}>{st}</option>
                     ))}
                   </select>

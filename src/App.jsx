@@ -1303,6 +1303,11 @@ export default function App() {
           </form>
           <button type="button" onClick={() => { setAuthMode(authMode === 'signup' ? 'login' : 'signup'); setAuthMessage(''); }} className="w-full mt-4 text-sm font-semibold text-slate-700 underline">{authMode === 'signup' ? 'Déjà un compte ? Se connecter' : 'Pas encore de compte ? Créer un compte'}</button>
           <p className="text-[11px] text-slate-400 text-center mt-6">Chaque compte dispose de données privées et séparées.</p>
+          <div className="border-t border-slate-100 mt-5 pt-4 text-center space-y-1.5">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Conception & développement</p>
+            <p className="text-sm font-semibold text-slate-700">DevisÉlecPro <span className="font-serif italic">by 𝓚𝓱𝓪𝓵𝓲𝓵 𝓒𝓲𝓼𝓼𝓮</span></p>
+            <p className="text-[10px] text-slate-400">Assistance technique par OpenAI</p>
+          </div>
         </div>
       </div>
     );
@@ -2649,6 +2654,17 @@ export default function App() {
                   Restaurer une sauvegarde
                   <input type="file" accept="application/json,.json" onChange={handleImportBackup} className="hidden" />
                 </label>
+              </div>
+            </div>
+
+            <div className="border-t border-slate-200 pt-5">
+              <div className="rounded-2xl bg-slate-900 text-white p-5 text-center space-y-2">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-amber-400">À propos de l’application</p>
+                <h4 className="text-xl font-extrabold tracking-tight">DevisÉlecPro</h4>
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Conception & développement</p>
+                <p className="text-base font-semibold text-amber-300">by 𝓚𝓱𝓪𝓵𝓲𝓵 𝓒𝓲𝓼𝓼𝓮</p>
+                <p className="text-xs text-slate-300 pt-1">Assistance technique par OpenAI</p>
+                <p className="text-[10px] text-slate-500 pt-2">© 2026 — DevisÉlecPro</p>
               </div>
             </div>
           </div>

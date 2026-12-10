@@ -701,9 +701,12 @@ export default function App() {
 
     try {
       if (isIOS) {
-        element.style.width = '733px';
-        element.style.minWidth = '733px';
-        element.style.maxWidth = '733px';
+        // Reprendre la largeur desktop de référence (max-w-4xl = 896 px).
+        // Une largeur trop étroite sur iPhone provoquait des retours à la ligne
+        // supplémentaires et faisait déborder le PDF sur une deuxième page.
+        element.style.width = '896px';
+        element.style.minWidth = '896px';
+        element.style.maxWidth = '896px';
         element.style.boxSizing = 'border-box';
         element.style.padding = '40px';
         element.style.boxShadow = 'none';

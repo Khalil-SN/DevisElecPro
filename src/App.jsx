@@ -575,6 +575,30 @@ export default function App() {
 
   // Nouveau client
   const [newClient, setNewClient] = useState({ name: '', phone: '+221 ', address: '' });
+  const [editingClientId, setEditingClientId] = useState(null);
+  const [editingClient, setEditingClient] = useState({ name: '', phone: '', address: '' });
+  const handleStartEditClient = (client) => {
+    setEditingClientId(client.id);
+    setEditingClient({ name: client.name || '', phone: client.phone || '', address: client.address || '' });
+  };
+  const handleSaveClient = (e) => {
+    e.preventDefault();
+    if (!editingClient.name.trim()) return;
+    setClients((prev) => prev.map((client) => client.id === editingClientId
+      ? { ...client, ...editingClient, name: editingClient.name.trim() }
+      : client));
+    setEditingClientId(null);
+    setEditingClient({ name: '', phone: '', address: '' });
+  };
+  const handleDeleteClient = (client) => {
+    const linkedQuotes = quotes.filter((q) => q.clientId === client.id || q.clientName === client.name).length;
+    const message = linkedQuotes
+      ? `Supprimer le client « ${client.name} » du répertoire ? Ses ${linkedQuotes} document(s) existant(s) seront conservés.`
+      : `Supprimer le client « ${client.name} » du répertoire ?`;
+    if (!window.confirm(message)) return;
+    setClients((prev) => prev.filter((item) => item.id !== client.id));
+    if (editingClientId === client.id) setEditingClientId(null);
+  };
   const handleAddClient = (e) => {
     e.preventDefault();
     if (!newClient.name.trim()) return;
@@ -1822,6 +1846,21 @@ export default function App() {
               </div>
             </form>
 
+            {editingClientId && (
+              <form onSubmit={handleSaveClient} className="bg-amber-50 p-4 rounded-2xl border border-amber-200 space-y-3">
+                <h3 className="font-bold text-slate-900 text-sm">Modifier le client</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <input type="text" value={editingClient.name} onChange={(e) => setEditingClient({ ...editingClient, name: e.target.value })} placeholder="Nom ou entreprise" className="px-3 py-2 rounded-xl border border-slate-200 text-xs" required />
+                  <input type="text" value={editingClient.phone} onChange={(e) => setEditingClient({ ...editingClient, phone: e.target.value })} placeholder="Téléphone" className="px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+                  <input type="text" value={editingClient.address} onChange={(e) => setEditingClient({ ...editingClient, address: e.target.value })} placeholder="Adresse / Quartier" className="px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+                </div>
+                <div className="flex gap-2">
+                  <button type="submit" className="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs">Enregistrer les modifications</button>
+                  <button type="button" onClick={() => setEditingClientId(null)} className="px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 font-semibold text-xs">Annuler</button>
+                </div>
+              </form>
+            )}
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {clients.map((cli) => {
                 const clientQuotes = quotes.filter((q) => q.clientName === cli.name || q.clientId === cli.id);
@@ -1833,12 +1872,29 @@ export default function App() {
                         <p className="text-xs text-slate-600">{cli.phone}</p>
                         <p className="text-xs text-slate-500">{cli.address}</p>
                       </div>
-                      <button
-                        onClick={() => handleCreateNewQuote(cli)}
-                        className="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-semibold"
-                      >
-                        + Devis
-                      </button>
+                      <div className="flex flex-wrap gap-2 justify-end">
+                        <button
+                          type="button"
+                          onClick={() => handleStartEditClient(cli)}
+                          className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold"
+                        >
+                          Modifier
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteClient(cli)}
+                          className="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold"
+                        >
+                          Supprimer
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleCreateNewQuote(cli)}
+                          className="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-semibold"
+                        >
+                          + Devis
+                        </button>
+                      </div>
                     </div>
                     <div className="border-t border-slate-100 pt-2 text-xs text-slate-500">
                       Historique : <strong>{clientQuotes.length}</strong> document(s)

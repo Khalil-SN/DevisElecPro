@@ -913,35 +913,35 @@ export default function App() {
               </div>
             </div>
 
-            {/* Sélecteur Mode Libre / Assistant Pièce par Pièce */}
-            <div className="grid grid-cols-2 gap-0.5 sm:gap-2 rounded-[2rem] bg-[#11172d] p-2.5 shadow-lg w-full">
+            {/* Sélecteur compact Mode Libre / Assistant Pièce par Pièce */}
+            <div className="grid grid-cols-2 gap-1 rounded-[1.5rem] bg-[#11172d] p-2 shadow-md w-full">
               <button
                 type="button"
                 onClick={() => setEditorMode('libre')}
                 aria-pressed={editorMode === 'libre'}
-                className={`min-h-[142px] sm:min-h-[176px] rounded-[1.65rem] px-2 sm:px-5 py-5 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-5 text-center transition-all duration-200 ${
+                className={`min-h-[88px] sm:min-h-[104px] rounded-[1.2rem] px-2 sm:px-3 py-3 flex items-center justify-center gap-2 sm:gap-3 text-center transition-all duration-200 ${
                   editorMode === 'libre'
                     ? 'bg-[#ff9f0a] text-slate-950 shadow-sm'
                     : 'bg-transparent text-slate-300 hover:bg-white/5'
                 }`}
               >
-                <Layers className="w-6 h-6 sm:w-7 sm:h-7 shrink-0" strokeWidth={2} />
-                <span className="text-base sm:text-2xl font-extrabold leading-tight">
-                  Mode Libre<br />(Catalogue &amp;<br className="hidden sm:block" /> Lignes)
+                <Layers className="w-5 h-5 sm:w-6 sm:h-6 shrink-0" strokeWidth={2} />
+                <span className="text-sm sm:text-base font-extrabold leading-tight">
+                  Mode Libre<br />(Catalogue &amp; Lignes)
                 </span>
               </button>
               <button
                 type="button"
                 onClick={() => setEditorMode('pieces')}
                 aria-pressed={editorMode === 'pieces'}
-                className={`min-h-[142px] sm:min-h-[176px] rounded-[1.65rem] px-2 sm:px-5 py-5 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-5 text-center transition-all duration-200 ${
+                className={`min-h-[88px] sm:min-h-[104px] rounded-[1.2rem] px-2 sm:px-3 py-3 flex items-center justify-center gap-2 sm:gap-3 text-center transition-all duration-200 ${
                   editorMode === 'pieces'
                     ? 'bg-[#ff9f0a] text-slate-950 shadow-sm'
                     : 'bg-transparent text-slate-300 hover:bg-white/5'
                 }`}
               >
-                <Sparkles className="w-6 h-6 sm:w-7 sm:h-7 shrink-0" strokeWidth={2} />
-                <span className="text-base sm:text-2xl font-extrabold leading-tight">
+                <Sparkles className="w-5 h-5 sm:w-6 sm:h-6 shrink-0" strokeWidth={2} />
+                <span className="text-sm sm:text-base font-extrabold leading-tight">
                   Assistant Pièce<br />par Pièce
                 </span>
               </button>
@@ -1412,7 +1412,6 @@ export default function App() {
                   </span>
                   <p className="font-bold text-base text-slate-900 mt-1">{currentQuote.number}</p>
                   <p className="text-xs text-slate-500">Date : {currentQuote.date}</p>
-                  <p className="text-xs text-slate-500">Validité : {profile.validityDays} jours</p>
                 </div>
               </div>
 

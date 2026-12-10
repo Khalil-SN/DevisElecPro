@@ -688,19 +688,66 @@ export default function App() {
 
     const safeNumber = String(quote.number || 'devis').replace(/[^a-z0-9-_]/gi, '-');
     const filename = `${safeNumber}.pdf`;
-    const blob = await html2pdf()
-      .set({
-        margin: [8, 8, 8, 8],
-        filename,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-        pagebreak: { mode: ['css', 'legacy'], avoid: ['tr'] }
-      })
-      .from(element)
-      .outputPdf('blob');
+    // Correctif de capture réservé à iOS : le rendu Android conserve strictement
+    // ses styles et sa mise en page d'origine.
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const header = element.querySelector('.border-b-2.border-slate-900');
+    const titleBlock = header?.lastElementChild;
+    const badge = titleBlock?.firstElementChild;
+    const badgeText = badge?.firstElementChild;
+    const targets = [element, header, titleBlock, badge, badgeText].filter(Boolean);
+    const originalStyles = targets.map((node) => node.getAttribute('style'));
 
-    return new File([blob], filename, { type: 'application/pdf' });
+    try {
+      if (isIOS) {
+        element.style.width = '733px';
+        element.style.minWidth = '733px';
+        element.style.maxWidth = '733px';
+        element.style.boxSizing = 'border-box';
+        element.style.padding = '40px';
+        element.style.boxShadow = 'none';
+        if (header) {
+          Object.assign(header.style, {
+            display: 'flex', flexDirection: 'row', alignItems: 'flex-start',
+            justifyContent: 'space-between', gap: '24px', width: '100%'
+          });
+        }
+        if (titleBlock) Object.assign(titleBlock.style, {
+          flex: '0 0 auto', minWidth: '150px', textAlign: 'right'
+        });
+        if (badge) Object.assign(badge.style, {
+          display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+          minHeight: '30px', padding: '6px 12px', boxSizing: 'border-box',
+          backgroundColor: '#0f172a', borderRadius: '8px', textAlign: 'center'
+        });
+        if (badgeText) Object.assign(badgeText.style, {
+          color: '#fbbf24', fontWeight: '700', fontSize: '14px',
+          lineHeight: '18px', letterSpacing: '0.05em', whiteSpace: 'nowrap'
+        });
+      }
+
+      const blob = await html2pdf()
+        .set({
+          margin: [8, 8, 8, 8],
+          filename,
+          image: { type: 'jpeg', quality: 0.98 },
+          html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+          pagebreak: { mode: ['css', 'legacy'], avoid: ['tr'] }
+        })
+        .from(element)
+        .outputPdf('blob');
+
+      return new File([blob], filename, { type: 'application/pdf' });
+    } finally {
+      targets.forEach((node, index) => {
+        const previous = originalStyles[index];
+        if (previous === null) node.removeAttribute('style');
+        else node.setAttribute('style', previous);
+      });
+    }
+
   };
 
   // Télécharge exactement le même PDF A4 que celui utilisé pour WhatsApp.
@@ -2372,9 +2419,9 @@ export default function App() {
             </div>
 
             {/* Feuille A4 */}
-            <div id="quote-pdf-sheet" className="bg-white rounded-2xl border border-slate-200 mx-auto space-y-6" style={{ width: "733px", minWidth: "733px", maxWidth: "733px", boxSizing: "border-box", padding: "40px", boxShadow: "none" }}>
+            <div id="quote-pdf-sheet" className="bg-white p-6 sm:p-10 rounded-2xl border border-slate-200 shadow-sm max-w-4xl mx-auto space-y-6">
               {/* En-tête document */}
-              <div className="flex justify-between items-start gap-6 border-b-2 border-slate-900 pb-6" style={{ display: "flex", flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: "24px", width: "100%" }}>
+              <div className="flex flex-col sm:flex-row justify-between items-start gap-6 border-b-2 border-slate-900 pb-6">
                 <div className="flex items-start gap-4">
                   {profile.logo ? (
                     <img src={profile.logo} alt="Logo" className="w-16 h-16 object-contain rounded-lg border border-slate-200" />
@@ -2396,9 +2443,9 @@ export default function App() {
                   </div>
                 </div>
 
-                <div className="text-right" style={{ flex: "0 0 auto", minWidth: "150px", textAlign: "right" }}>
-                  <span className="inline-flex items-center justify-center rounded-lg px-3 py-1 text-center" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", minHeight: "30px", padding: "6px 12px", boxSizing: "border-box", backgroundColor: "#0f172a", borderRadius: "8px", textAlign: "center" }}>
-                    <span className="text-amber-400 font-bold text-sm uppercase tracking-wide" style={{ color: "#fbbf24", fontWeight: 700, fontSize: "14px", lineHeight: "18px", letterSpacing: "0.05em", whiteSpace: "nowrap" }}>
+                <div className="sm:text-right">
+                  <span className="relative inline-block isolate px-3 py-1 text-center before:content-[''] before:absolute before:top-[20%] before:bottom-0 before:left-0 before:right-0 before:rounded-lg before:bg-slate-900">
+                    <span className="relative z-10 text-amber-400 font-bold text-sm uppercase tracking-wide">
                       {currentQuote.type}
                     </span>
                   </span>

@@ -990,11 +990,9 @@ export default function App() {
                 </div>
               </div>
 
-              {pickerSearch.trim() !== '' && (
-                <div className="max-h-52 overflow-y-auto border border-amber-200 rounded-xl divide-y divide-slate-100 bg-amber-50/30">
+              <div className="max-h-80 overflow-y-auto border border-amber-200 rounded-xl divide-y divide-slate-100 bg-amber-50/30">
                   {catalog
-                    .filter((c) => c.designation.toLowerCase().includes(pickerSearch.toLowerCase()))
-                    .slice(0, 12)
+                    .filter((c) => c.designation.toLowerCase().includes(pickerSearch.trim().toLowerCase()))
                     .map((item) => (
                       <div
                         key={item.id}
@@ -1027,8 +1025,7 @@ export default function App() {
                         </span>
                       </div>
                     ))}
-                </div>
-              )}
+              </div>
 
               {/* Lignes du devis */}
               {currentQuote.lines.length === 0 ? (

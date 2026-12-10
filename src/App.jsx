@@ -659,6 +659,8 @@ export default function App() {
     let cancelled = false;
     setDataReady(false);
     setSyncEnabled(false);
+    setSyncConflict(false);
+    setSyncUpdatedAt(null);
     setSyncStatus('Chargement de vos données…');
     (async () => {
       const { data, error } = await supabase
@@ -674,11 +676,14 @@ export default function App() {
       }
       if (data?.data) {
         setSyncUpdatedAt(data.updated_at || null);
+        const readLocal = (key) => {
+          try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch { return null; }
+        };
         const localSnapshot = {
-          profile: JSON.parse(localStorage.getItem('dep_profile_v2') || 'null'),
-          catalog: JSON.parse(localStorage.getItem('dep_catalog_v2') || 'null'),
-          clients: JSON.parse(localStorage.getItem('dep_clients_v2') || 'null'),
-          quotes: JSON.parse(localStorage.getItem('dep_quotes_v2') || 'null')
+          profile: readLocal('dep_profile_v2'),
+          catalog: readLocal('dep_catalog_v2'),
+          clients: readLocal('dep_clients_v2'),
+          quotes: readLocal('dep_quotes_v2')
         };
         // Keep a recovery copy before cloud data replaces this device's local cache.
         if (Object.values(localSnapshot).some((value) => value && (!Array.isArray(value) || value.length > 0))) {

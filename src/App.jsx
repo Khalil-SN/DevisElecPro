@@ -309,7 +309,11 @@ export default function App() {
   const updateCurrentQuote = (updater) => {
     if (!currentQuote) return;
     setQuotes((prev) =>
-      prev.map((q) => (q.id === currentQuote.id ? (typeof updater === 'function' ? updater(q) : { ...q, ...updater }) : q))
+      prev.map((q) => {
+        if (q.id !== currentQuote.id) return q;
+        const changes = typeof updater === 'function' ? updater(q) : updater;
+        return { ...q, ...changes, updatedAt: new Date().toISOString() };
+      })
     );
   };
 
@@ -319,6 +323,7 @@ export default function App() {
     const newQuote = {
       id: 'q-' + Date.now(),
       number: nextDocumentNumber(quotes, 'DEV', today),
+      updatedAt: new Date().toISOString(),
       type: 'Devis',
       date: today,
       status: 'Brouillon',
@@ -349,6 +354,7 @@ export default function App() {
       type: 'Devis',
       date: today,
       status: 'Brouillon',
+      updatedAt: new Date().toISOString(),
       lines: quote.lines.map((l, idx) => ({ ...l, id: 'l-' + Date.now() + '-' + idx }))
     };
     setQuotes((prev) => [copy, ...prev]);
@@ -356,12 +362,34 @@ export default function App() {
     setActiveTab('editor');
   };
 
+  // Créer une facture liée au devis accepté sans écraser le document d'origine.
   const handleConvertToInvoice = (quote) => {
-    updateCurrentQuote({
+    if (!quote || quotes.some((item) => item.sourceQuoteId === quote.id)) {
+      window.alert('Une facture existe déjà pour ce devis.');
+      return;
+    }
+    const now = new Date().toISOString();
+    const invoice = {
+      ...quote,
+      id: 'fac-' + Date.now(),
+      number: nextDocumentNumber(quotes, 'FAC'),
       type: 'Facture',
       status: 'Facturé',
-      number: nextDocumentNumber(quotes.filter((item) => item.id !== quote.id), 'FAC')
-    });
+      date: getLocalDate(),
+      sourceQuoteId: quote.id,
+      updatedAt: now,
+      lines: (quote.lines || []).map((line, index) => ({
+        ...line,
+        id: `fac-line-${Date.now()}-${index}`
+      }))
+    };
+    setQuotes((prev) => [
+      invoice,
+      ...prev.map((item) => item.id === quote.id
+        ? { ...item, status: 'Accepté', updatedAt: now }
+        : item)
+    ]);
+    setCurrentQuoteId(invoice.id);
     setActiveTab('preview');
   };
 
@@ -733,15 +761,16 @@ export default function App() {
           setCatalog([...INITIAL_CATALOG.map((item) => ({ ...item, unitPrice: priceMap.has(item.id) ? priceMap.get(item.id) : item.unitPrice })), ...customItems]);
         }
         if (Array.isArray(saved.clients)) setClients(saved.clients);
+        let localQuotesWereMerged = false;
         if (Array.isArray(saved.quotes)) {
           const mergedQuotes = mergeQuotesByNumber(localSnapshot.quotes || [], saved.quotes);
           setQuotes(mergedQuotes);
-          if (mergedQuotes.length > saved.quotes.length) {
-            setSyncStatus('Devis locaux et cloud fusionnés par numéro');
-          }
+          localQuotesWereMerged = mergedQuotes.length > saved.quotes.length;
         }
         setCurrentQuoteId(null);
-        setSyncStatus('Données chargées depuis votre compte');
+        setSyncStatus(localQuotesWereMerged
+          ? 'Devis locaux et cloud fusionnés par numéro'
+          : 'Données chargées depuis votre compte');
       } else {
         syncUpdatedAtRef.current = null;
         const previousLocalOwner = localStorage.getItem('dep_supabase_migrated_v1');
@@ -1150,7 +1179,7 @@ export default function App() {
                 </div>
 
                 <div className="flex items-center gap-2">
-                  {currentQuote.type === 'Devis' && (
+                  {currentQuote.type === 'Devis' && !quotes.some((item) => item.sourceQuoteId === currentQuote.id) && (
                     <button
                       onClick={() => handleConvertToInvoice(currentQuote)}
                       className="text-xs font-semibold px-3 py-2 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200"

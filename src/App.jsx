@@ -364,7 +364,11 @@ export default function App() {
 
   // Créer une facture liée au devis accepté sans écraser le document d'origine.
   const handleConvertToInvoice = (quote) => {
-    if (!quote || quotes.some((item) => item.sourceQuoteId === quote.id)) {
+    if (!quote || quote.status !== 'Accepté') {
+      window.alert('Marquez d’abord le devis comme accepté avant de créer sa facture.');
+      return;
+    }
+    if (quotes.some((item) => item.sourceQuoteId === quote.id)) {
       window.alert('Une facture existe déjà pour ce devis.');
       return;
     }
@@ -765,7 +769,7 @@ export default function App() {
         if (Array.isArray(saved.quotes)) {
           const mergedQuotes = mergeQuotesByNumber(localSnapshot.quotes || [], saved.quotes);
           setQuotes(mergedQuotes);
-          localQuotesWereMerged = mergedQuotes.length > saved.quotes.length;
+          localQuotesWereMerged = JSON.stringify(mergedQuotes) !== JSON.stringify(saved.quotes);
         }
         setCurrentQuoteId(null);
         setSyncStatus(localQuotesWereMerged
@@ -1179,7 +1183,7 @@ export default function App() {
                 </div>
 
                 <div className="flex items-center gap-2">
-                  {currentQuote.type === 'Devis' && !quotes.some((item) => item.sourceQuoteId === currentQuote.id) && (
+                  {currentQuote.type === 'Devis' && currentQuote.status === 'Accepté' && !quotes.some((item) => item.sourceQuoteId === currentQuote.id) && (
                     <button
                       onClick={() => handleConvertToInvoice(currentQuote)}
                       className="text-xs font-semibold px-3 py-2 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200"

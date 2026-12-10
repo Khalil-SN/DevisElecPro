@@ -674,7 +674,7 @@ export default function App() {
         setDataReady(true);
         return;
       }
-      if (data?.data) {
+      if (data) {
         syncUpdatedAtRef.current = data.updated_at || null;
         const readLocal = (key) => {
           try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch { return null; }
@@ -687,9 +687,9 @@ export default function App() {
         };
         // Keep a recovery copy before cloud data replaces this device's local cache.
         if (Object.values(localSnapshot).some((value) => value && (!Array.isArray(value) || value.length > 0))) {
-          localStorage.setItem(`dep_cloud_recovery_${user.id}`, JSON.stringify({ savedAt: new Date().toISOString(), data: localSnapshot }));
+          try { localStorage.setItem(`dep_cloud_recovery_${user.id}`, JSON.stringify({ savedAt: new Date().toISOString(), data: localSnapshot })); } catch { setStorageWarning('La copie de récupération locale n’a pas pu être enregistrée : espace de stockage insuffisant.'); }
         }
-        const saved = data.data;
+        const saved = data.data || {};
         if (saved.profile && typeof saved.profile === 'object') setProfile({ ...DEFAULT_PROFILE, ...saved.profile });
         if (Array.isArray(saved.catalog)) {
           const priceMap = new Map(saved.catalog.map((item) => [item.id, item.unitPrice]));
@@ -954,7 +954,7 @@ export default function App() {
         {activeTab === 'dashboard' && (
           <div className="space-y-6">
             <div className="text-[11px] text-slate-500">
-              <span className={syncStatus.startsWith('Erreur') || syncStatus.startsWith('Synchronisation indisponible') ? 'text-rose-600' : 'text-emerald-700'}>● {syncStatus}</span>
+              <span className={syncStatus.startsWith('Erreur') || syncStatus.startsWith('Conflit') || syncStatus.startsWith('Synchronisation indisponible') ? 'text-rose-600' : 'text-emerald-700'}>● {syncStatus}</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">

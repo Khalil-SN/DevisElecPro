@@ -18,8 +18,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Devis Élec Pro',
-        short_name: 'DevisÉlec',
+        name: 'DevisÉlecPro',
+        short_name: 'DevisÉlecPro',
         description: 'Outil métier de chiffrage et devis électriques en FCFA (XOF)',
         theme_color: '#f59e0b',
         background_color: '#f8fafc',

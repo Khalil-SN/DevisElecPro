@@ -1407,7 +1407,7 @@ export default function App() {
                 </div>
 
                 <div className="sm:text-right">
-                  <span className="relative inline-block isolate px-3 py-1 text-center before:content-[''] before:absolute before:inset-0 before:translate-y-[10%] before:rounded-lg before:bg-slate-900">
+                  <span className="relative inline-block isolate px-3 py-1 text-center before:content-[''] before:absolute before:top-[10%] before:bottom-0 before:left-0 before:right-0 before:rounded-lg before:bg-slate-900">
                     <span className="relative z-10 text-amber-400 font-bold text-sm uppercase tracking-wide">
                       {currentQuote.type}
                     </span>
@@ -1489,9 +1489,6 @@ export default function App() {
                   <div>
                     <p className="font-bold text-slate-800">Conditions de règlement :</p>
                     <p>{profile.paymentTerms}</p>
-                  </div>
-                  <div className="border border-dashed border-slate-300 rounded-xl p-4 h-24">
-                    <p className="text-[11px] font-semibold text-slate-500">Bon pour accord — Date et signature du client :</p>
                   </div>
                 </div>
 

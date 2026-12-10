@@ -138,6 +138,41 @@ const getLocalDate = () => {
   return `${year}-${month}-${day}`;
 };
 
+// Fusionne les devis locaux et cloud : le numéro de document est la clé métier.
+const mergeQuotesByNumber = (localQuotes = [], cloudQuotes = []) => {
+  const result = [];
+  const positions = new Map();
+  const keyOf = (quote) => {
+    const number = String(quote?.number || '').trim().toUpperCase();
+    return number || `ID:${quote?.id || Math.random()}`;
+  };
+  const timestampOf = (quote) => {
+    const value = quote?.updatedAt || quote?.updated_at || quote?.modifiedAt || quote?.modified_at;
+    const time = value ? new Date(value).getTime() : 0;
+    return Number.isFinite(time) ? time : 0;
+  };
+  (cloudQuotes || []).forEach((quote) => {
+    const key = keyOf(quote);
+    if (positions.has(key)) return;
+    positions.set(key, result.length);
+    result.push(quote);
+  });
+  (localQuotes || []).forEach((quote) => {
+    const key = keyOf(quote);
+    if (!positions.has(key)) {
+      positions.set(key, result.length);
+      result.push(quote);
+      return;
+    }
+    const index = positions.get(key);
+    // Si les deux versions portent une date de modification, garder la plus récente.
+    // Sans date fiable, le cloud reste la version de référence et la copie locale
+    // complète a déjà été conservée dans l'archive de récupération.
+    if (timestampOf(quote) > timestampOf(result[index])) result[index] = quote;
+  });
+  return result;
+};
+
 const nextDocumentNumber = (documents, prefix, date = getLocalDate()) => {
   const year = date.slice(0, 4);
   const pattern = new RegExp(`^${prefix}-${year}-(\\d+)$`);
@@ -698,7 +733,13 @@ export default function App() {
           setCatalog([...INITIAL_CATALOG.map((item) => ({ ...item, unitPrice: priceMap.has(item.id) ? priceMap.get(item.id) : item.unitPrice })), ...customItems]);
         }
         if (Array.isArray(saved.clients)) setClients(saved.clients);
-        if (Array.isArray(saved.quotes)) setQuotes(saved.quotes);
+        if (Array.isArray(saved.quotes)) {
+          const mergedQuotes = mergeQuotesByNumber(localSnapshot.quotes || [], saved.quotes);
+          setQuotes(mergedQuotes);
+          if (mergedQuotes.length > saved.quotes.length) {
+            setSyncStatus('Devis locaux et cloud fusionnés par numéro');
+          }
+        }
         setCurrentQuoteId(null);
         setSyncStatus('Données chargées depuis votre compte');
       } else {

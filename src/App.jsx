@@ -154,6 +154,7 @@ export default function App() {
   const [user, setUser] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [dataReady, setDataReady] = useState(false);
+  const [syncEnabled, setSyncEnabled] = useState(false);
   const [syncStatus, setSyncStatus] = useState('Connexion à Supabase…');
   const [authMode, setAuthMode] = useState('login');
   const [authEmail, setAuthEmail] = useState('');
@@ -597,7 +598,7 @@ export default function App() {
     });
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user || null);
-      if (!session?.user) setDataReady(false);
+      if (!session?.user) { setDataReady(false); setSyncEnabled(false); }
     });
     return () => {
       alive = false;
@@ -608,10 +609,12 @@ export default function App() {
   useEffect(() => {
     if (!user) {
       setDataReady(false);
+      setSyncEnabled(false);
       return;
     }
     let cancelled = false;
     setDataReady(false);
+    setSyncEnabled(false);
     setSyncStatus('Chargement de vos données…');
     (async () => {
       const { data, error } = await supabase
@@ -621,7 +624,11 @@ export default function App() {
         .maybeSingle();
       if (cancelled) return;
       if (error) {
-        setSyncStatus('Synchronisation indisponible : ' + error.message);
+        setProfile(DEFAULT_PROFILE);
+        setCatalog(INITIAL_CATALOG);
+        setClients([]);
+        setQuotes([]);
+        setSyncStatus('Impossible de charger les données : ' + error.message);
         setDataReady(true);
         return;
       }
@@ -638,15 +645,27 @@ export default function App() {
         setCurrentQuoteId(null);
         setSyncStatus('Données chargées depuis votre compte');
       } else {
-        setSyncStatus('Première connexion : transfert des données de cet appareil…');
+        const previousLocalOwner = localStorage.getItem('dep_supabase_migrated_v1');
+        if (previousLocalOwner && previousLocalOwner !== user.id) {
+          setProfile(DEFAULT_PROFILE);
+          setCatalog(INITIAL_CATALOG);
+          setClients([]);
+          setQuotes([]);
+          setCurrentQuoteId(null);
+        }
+        setSyncStatus(previousLocalOwner && previousLocalOwner !== user.id
+          ? 'Nouvel espace : démarrage avec des données vierges…'
+          : 'Première connexion : transfert des données de cet appareil…');
       }
+      localStorage.setItem('dep_supabase_migrated_v1', user.id);
+      setSyncEnabled(true);
       setDataReady(true);
     })();
     return () => { cancelled = true; };
   }, [user?.id]);
 
   useEffect(() => {
-    if (!user || !dataReady) return undefined;
+    if (!user || !dataReady || !syncEnabled) return undefined;
     const payload = { profile, catalog, clients, quotes };
     const timer = setTimeout(async () => {
       setSyncStatus('Synchronisation…');
@@ -658,7 +677,7 @@ export default function App() {
       setSyncStatus(error ? 'Erreur de synchronisation : ' + error.message : 'Synchronisé');
     }, 700);
     return () => clearTimeout(timer);
-  }, [user?.id, dataReady, profile, catalog, clients, quotes]);
+  }, [user?.id, dataReady, syncEnabled, profile, catalog, clients, quotes]);
 
   const categories = [
     '1. Tableau & Protection',

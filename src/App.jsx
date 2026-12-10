@@ -919,7 +919,7 @@ export default function App() {
                 type="button"
                 onClick={() => setEditorMode('libre')}
                 aria-pressed={editorMode === 'libre'}
-                className={`min-h-[88px] sm:min-h-[104px] rounded-[1.2rem] px-2 sm:px-3 py-3 flex items-center justify-center gap-2 sm:gap-3 text-center transition-all duration-200 ${
+                className={`h-[70px] min-h-[70px] rounded-[1.2rem] px-2 sm:px-3 py-2 flex items-center justify-center gap-2 sm:gap-3 text-center transition-all duration-200 ${
                   editorMode === 'libre'
                     ? 'bg-[#ff9f0a] text-slate-950 shadow-sm'
                     : 'bg-transparent text-slate-300 hover:bg-white/5'
@@ -934,7 +934,7 @@ export default function App() {
                 type="button"
                 onClick={() => setEditorMode('pieces')}
                 aria-pressed={editorMode === 'pieces'}
-                className={`min-h-[88px] sm:min-h-[104px] rounded-[1.2rem] px-2 sm:px-3 py-3 flex items-center justify-center gap-2 sm:gap-3 text-center transition-all duration-200 ${
+                className={`h-[70px] min-h-[70px] rounded-[1.2rem] px-2 sm:px-3 py-2 flex items-center justify-center gap-2 sm:gap-3 text-center transition-all duration-200 ${
                   editorMode === 'pieces'
                     ? 'bg-[#ff9f0a] text-slate-950 shadow-sm'
                     : 'bg-transparent text-slate-300 hover:bg-white/5'

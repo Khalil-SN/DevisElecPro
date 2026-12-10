@@ -200,6 +200,115 @@ const mergeQuotesById = (localQuotes = [], cloudQuotes = [], deletedQuoteIds = [
   return result;
 };
 
+
+
+// Fusion à trois voies des lignes d'un même devis.
+// Une ligne est identifiée par son ID ; deux appareils peuvent donc modifier
+// des lignes distinctes sans se bloquer. Une divergence sur la même ligne
+// reste un vrai conflit et n'est jamais écrasée.
+const mergeQuoteThreeWay = (base, local, remote) => {
+  if (!base || !local || !remote || String(base.id) !== String(local.id) || String(base.id) !== String(remote.id)) return null;
+  const merged = { ...remote };
+  const keys = new Set([...Object.keys(base), ...Object.keys(local), ...Object.keys(remote)]);
+  keys.delete('lines');
+  keys.delete('updatedAt');
+  for (const key of keys) {
+    const b = JSON.stringify(base[key]);
+    const l = JSON.stringify(local[key]);
+    const r = JSON.stringify(remote[key]);
+    const lc = l !== b;
+    const rc = r !== b;
+    if (lc && rc && l !== r) return null;
+    if (lc) merged[key] = local[key];
+  }
+
+  const baseLines = Array.isArray(base.lines) ? base.lines : [];
+  const localLines = Array.isArray(local.lines) ? local.lines : [];
+  const remoteLines = Array.isArray(remote.lines) ? remote.lines : [];
+  const idOf = (line) => String(line?.id || '');
+  if ([...baseLines, ...localLines, ...remoteLines].some((line) => !idOf(line))) return null;
+  const bm = new Map(baseLines.map((line) => [idOf(line), line]));
+  const lm = new Map(localLines.map((line) => [idOf(line), line]));
+  const rm = new Map(remoteLines.map((line) => [idOf(line), line]));
+  const ids = [...new Set([...baseLines, ...localLines, ...remoteLines].map(idOf))];
+  const result = [];
+  for (const id of ids) {
+    const b = bm.get(id);
+    const l = lm.get(id);
+    const rr = rm.get(id);
+    if (!b) {
+      if (l && rr && JSON.stringify(l) !== JSON.stringify(rr)) return null;
+      if (l || rr) result.push(l || rr);
+      continue;
+    }
+    if (!l || !rr) {
+      const surviving = l || rr;
+      const otherChanged = surviving && JSON.stringify(surviving) !== JSON.stringify(b);
+      if (otherChanged) return null;
+      // Une suppression est acceptée seulement si l'autre appareil n'a pas modifié la ligne.
+      continue;
+    }
+    const line = { ...rr };
+    const lineKeys = new Set([...Object.keys(b), ...Object.keys(l), ...Object.keys(rr)]);
+    for (const key of lineKeys) {
+      const bv = JSON.stringify(b[key]);
+      const lv = JSON.stringify(l[key]);
+      const rv = JSON.stringify(rr[key]);
+      const localChanged = lv !== bv;
+      const remoteChanged = rv !== bv;
+      if (localChanged && remoteChanged && lv !== rv) return null;
+      if (localChanged) line[key] = l[key];
+    }
+    result.push(line);
+  }
+  merged.lines = result;
+  merged.updatedAt = new Date().toISOString();
+  return merged;
+};
+
+const mergePayloadThreeWay = (base, local, remote) => {
+  if (!base || !local || !remote) return null;
+  const merged = { ...remote };
+  for (const key of ['profile', 'catalog', 'clients', 'deletedQuoteIds']) {
+    const b = JSON.stringify(base[key]);
+    const l = JSON.stringify(local[key]);
+    const r = JSON.stringify(remote[key]);
+    const lc = l !== b;
+    const rc = r !== b;
+    if (lc && rc && l !== r) return null;
+    if (lc) merged[key] = local[key];
+  }
+
+  const baseQuotes = Array.isArray(base.quotes) ? base.quotes : [];
+  const localQuotes = Array.isArray(local.quotes) ? local.quotes : [];
+  const remoteQuotes = Array.isArray(remote.quotes) ? remote.quotes : [];
+  const bm = new Map(baseQuotes.map((q) => [String(q.id), q]));
+  const lm = new Map(localQuotes.map((q) => [String(q.id), q]));
+  const rm = new Map(remoteQuotes.map((q) => [String(q.id), q]));
+  const allIds = new Set([...bm.keys(), ...lm.keys(), ...rm.keys()]);
+  const mergedQuotes = [];
+  for (const id of allIds) {
+    const b = bm.get(id);
+    const l = lm.get(id);
+    const rr = rm.get(id);
+    if (!b) {
+      if (l && rr && JSON.stringify(l) !== JSON.stringify(rr)) return null;
+      if (l || rr) mergedQuotes.push(l || rr);
+      continue;
+    }
+    if (!l || !rr) {
+      const survivor = l || rr;
+      if (survivor && JSON.stringify(survivor) !== JSON.stringify(b)) return null;
+      continue;
+    }
+    const quote = mergeQuoteThreeWay(b, l, rr);
+    if (!quote) return null;
+    mergedQuotes.push(quote);
+  }
+  merged.quotes = mergedQuotes;
+  return merged;
+};
+
 const nextDocumentNumber = (documents, prefix, date = getLocalDate()) => {
   const year = date.slice(0, 4);
   const pattern = new RegExp(`^${prefix}-${year}-(\\d+)$`);
@@ -226,6 +335,7 @@ export default function App() {
   const syncBusyRef = useRef(false);
   const syncedPayloadSignatureRef = useRef(null);
   const currentPayloadRef = useRef(null);
+  const syncedPayloadRef = useRef(null);
   const [authMode, setAuthMode] = useState('login');
   const [authEmail, setAuthEmail] = useState('');
   const [authPassword, setAuthPassword] = useState('');
@@ -1009,13 +1119,15 @@ export default function App() {
           try { localStorage.setItem(`dep_cloud_recovery_${user.id}`, JSON.stringify({ savedAt: new Date().toISOString(), data: localSnapshot })); } catch { setStorageWarning('La copie de récupération locale n’a pas pu être enregistrée : espace de stockage insuffisant.'); }
         }
         const saved = data.data || {};
-        syncedPayloadSignatureRef.current = JSON.stringify({
-          profile: saved.profile || DEFAULT_PROFILE,
+        const initialCloudPayload = {
+          profile: saved.profile && typeof saved.profile === 'object' ? { ...DEFAULT_PROFILE, ...saved.profile } : DEFAULT_PROFILE,
           catalog: Array.isArray(saved.catalog) ? saved.catalog : INITIAL_CATALOG,
           clients: Array.isArray(saved.clients) ? saved.clients : [],
           quotes: Array.isArray(saved.quotes) ? saved.quotes : [],
-          deletedQuoteIds: Array.isArray(saved.deletedQuoteIds) ? saved.deletedQuoteIds : []
-        });
+          deletedQuoteIds: Array.isArray(saved.deletedQuoteIds) ? [...new Set(saved.deletedQuoteIds.map(String))] : []
+        };
+        syncedPayloadRef.current = initialCloudPayload;
+        syncedPayloadSignatureRef.current = JSON.stringify(initialCloudPayload);
         if (saved.profile && typeof saved.profile === 'object') setProfile({ ...DEFAULT_PROFILE, ...saved.profile });
         if (Array.isArray(saved.catalog)) {
           const priceMap = new Map(saved.catalog.map((item) => [item.id, item.unitPrice]));
@@ -1041,6 +1153,7 @@ export default function App() {
       } else {
         syncUpdatedAtRef.current = null;
         syncedPayloadSignatureRef.current = null;
+        syncedPayloadRef.current = null;
         const previousLocalOwner = localStorage.getItem('dep_supabase_migrated_v1');
         if (previousLocalOwner && previousLocalOwner !== user.id) {
           setProfile(DEFAULT_PROFILE);
@@ -1087,11 +1200,47 @@ export default function App() {
             .maybeSingle();
           if (error) throw error;
           if (!updated) {
-            setSyncConflict(true);
-            setSyncStatus('Conflit détecté : le cloud a changé sur un autre appareil. Vos données locales sont conservées ; aucune écriture n’a été faite.');
+            // Le CAS a échoué : relire le cloud puis tenter une fusion ligne par ligne.
+            const { data: latest, error: readError } = await supabase
+              .from('user_data')
+              .select('data, updated_at')
+              .eq('user_id', user.id)
+              .maybeSingle();
+            if (readError || !latest) {
+              setSyncConflict(true);
+              setSyncStatus('Conflit détecté : impossible de vérifier la dernière version cloud. Vos données locales sont conservées.');
+              return;
+            }
+            const cloud = latest.data || {};
+            const remotePayload = {
+              profile: cloud.profile && typeof cloud.profile === 'object' ? { ...DEFAULT_PROFILE, ...cloud.profile } : DEFAULT_PROFILE,
+              catalog: Array.isArray(cloud.catalog) ? cloud.catalog : INITIAL_CATALOG,
+              clients: Array.isArray(cloud.clients) ? cloud.clients : [],
+              quotes: Array.isArray(cloud.quotes) ? cloud.quotes : [],
+              deletedQuoteIds: Array.isArray(cloud.deletedQuoteIds) ? [...new Set(cloud.deletedQuoteIds.map(String))] : []
+            };
+            const base = syncedPayloadRef.current;
+            const merged = mergePayloadThreeWay(base, payload, remotePayload);
+            if (!merged) {
+              setSyncConflict(true);
+              setSyncStatus('Conflit réel : une même donnée a été modifiée différemment. Vos données locales sont conservées.');
+              return;
+            }
+            syncUpdatedAtRef.current = latest.updated_at || null;
+            syncedPayloadRef.current = remotePayload;
+            syncedPayloadSignatureRef.current = JSON.stringify(remotePayload);
+            currentPayloadRef.current = merged;
+            setProfile(merged.profile);
+            setCatalog(merged.catalog);
+            setClients(merged.clients);
+            setDeletedQuoteIds(merged.deletedQuoteIds);
+            setQuotes(merged.quotes);
+            setSyncStatus('Modifications fusionnées — synchronisation en cours…');
+            setSyncRetryTick((tick) => tick + 1);
             return;
           }
           syncUpdatedAtRef.current = updated.updated_at;
+          syncedPayloadRef.current = payload;
           syncedPayloadSignatureRef.current = payloadSignature;
           setSyncStatus('Synchronisé');
         } else {
@@ -1109,6 +1258,7 @@ export default function App() {
             throw error;
           }
           syncUpdatedAtRef.current = inserted?.updated_at || nextUpdatedAt;
+          syncedPayloadRef.current = payload;
           syncedPayloadSignatureRef.current = payloadSignature;
           setSyncStatus('Synchronisé');
         }
@@ -1150,12 +1300,6 @@ export default function App() {
         const localIsClean = syncedPayloadSignatureRef.current !== null
           && currentSignature === syncedPayloadSignatureRef.current;
 
-        if (!localIsClean) {
-          setSyncConflict(true);
-          setSyncStatus('Conflit détecté : une autre version existe dans le cloud. Vos données locales sont conservées ; aucune écriture automatique n’a été faite.');
-          return;
-        }
-
         const saved = data.data || {};
         const remotePayload = {
           profile: saved.profile && typeof saved.profile === 'object' ? { ...DEFAULT_PROFILE, ...saved.profile } : DEFAULT_PROFILE,
@@ -1166,7 +1310,31 @@ export default function App() {
         };
         const safeQuotes = mergeQuotesById([], remotePayload.quotes, remotePayload.deletedQuoteIds);
         remotePayload.quotes = safeQuotes;
+
+        if (!localIsClean) {
+          const base = syncedPayloadRef.current;
+          const merged = mergePayloadThreeWay(base, currentPayload, remotePayload);
+          if (!merged) {
+            setSyncConflict(true);
+            setSyncStatus('Conflit réel : une même donnée a été modifiée différemment. Vos données locales sont conservées.');
+            return;
+          }
+          syncUpdatedAtRef.current = remoteUpdatedAt;
+          syncedPayloadRef.current = remotePayload;
+          syncedPayloadSignatureRef.current = JSON.stringify(remotePayload);
+          currentPayloadRef.current = merged;
+          setProfile(merged.profile);
+          setCatalog(merged.catalog);
+          setClients(merged.clients);
+          setDeletedQuoteIds(merged.deletedQuoteIds);
+          setQuotes(merged.quotes);
+          setSyncStatus('Modifications fusionnées — synchronisation en cours…');
+          setSyncRetryTick((tick) => tick + 1);
+          return;
+        }
+
         syncUpdatedAtRef.current = remoteUpdatedAt;
+        syncedPayloadRef.current = remotePayload;
         syncedPayloadSignatureRef.current = JSON.stringify(remotePayload);
         currentPayloadRef.current = remotePayload;
         setProfile(remotePayload.profile);

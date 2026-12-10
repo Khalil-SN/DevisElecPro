@@ -666,6 +666,43 @@ export default function App() {
     URL.revokeObjectURL(url);
   };
 
+  // En cas de conflit, exporter séparément la copie locale d'avant chargement cloud
+  // et la version cloud fraîchement relue. Aucune écriture distante n'est effectuée ici.
+  const handleExportConflictBundle = async () => {
+    if (!user) return;
+    try {
+      const recoveryRaw = localStorage.getItem(`dep_cloud_recovery_${user.id}`);
+      const recovery = recoveryRaw ? JSON.parse(recoveryRaw) : null;
+      const { data, error } = await supabase
+        .from('user_data')
+        .select('data, updated_at')
+        .eq('user_id', user.id)
+        .maybeSingle();
+      if (error) throw error;
+      const bundle = {
+        app: 'DevisElecPro',
+        kind: 'conflict-recovery-bundle',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        deviceLocalRecovery: recovery,
+        currentDevice: { profile, catalog, clients, quotes },
+        latestCloud: data ? { data: data.data || {}, updatedAt: data.updated_at || null } : null
+      };
+      const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `devis-elec-pro-conflit-${getLocalDate()}.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      setSyncStatus('Archive de récupération créée. Aucune donnée cloud modifiée.');
+    } catch (error) {
+      setSyncStatus('Export de récupération impossible : ' + (error?.message || 'erreur inconnue'));
+    }
+  };
+
   const handleImportBackup = (event) => {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -1090,6 +1127,21 @@ export default function App() {
             <div className="text-[11px] text-slate-500">
               <span className={syncStatus.startsWith('Erreur') || syncStatus.startsWith('Conflit') || syncStatus.startsWith('Synchronisation indisponible') ? 'text-rose-600' : 'text-emerald-700'}>● {syncStatus}</span>
             </div>
+            {syncConflict && (
+              <section role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 p-4 space-y-3">
+                <div>
+                  <h3 className="font-bold text-rose-900 text-sm">Résolution du conflit de synchronisation</h3>
+                  <p className="text-xs text-rose-800 mt-1">
+                    Les sauvegardes automatiques restent suspendues. Exportez une archive contenant la copie locale de récupération,
+                    les données de cet appareil et la dernière version relue du cloud. Cette opération ne remplace aucune donnée.
+                  </p>
+                </div>
+                <button type="button" onClick={handleExportConflictBundle}
+                  className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">
+                  Télécharger les deux versions pour récupération
+                </button>
+              </section>
+            )}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
                 <p className="text-xs font-medium text-slate-500 uppercase">Devis en cours</p>

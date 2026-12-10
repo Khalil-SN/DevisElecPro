@@ -624,10 +624,6 @@ export default function App() {
         .maybeSingle();
       if (cancelled) return;
       if (error) {
-        setProfile(DEFAULT_PROFILE);
-        setCatalog(INITIAL_CATALOG);
-        setClients([]);
-        setQuotes([]);
         setSyncStatus('Impossible de charger les données : ' + error.message);
         setDataReady(true);
         return;
@@ -755,6 +751,18 @@ export default function App() {
 
   if (!dataReady) {
     return <div className="min-h-screen flex flex-col items-center justify-center gap-2 bg-slate-50 text-slate-700"><div className="font-bold">Préparation de votre espace…</div><div className="text-xs text-slate-500">Chargement de vos devis et clients</div></div>;
+  }
+
+  if (!syncEnabled) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+        <div className="max-w-md bg-white rounded-2xl border border-rose-200 p-6 shadow-sm">
+          <h2 className="font-bold text-slate-900 mb-2">Synchronisation non disponible</h2>
+          <p className="text-sm text-slate-600 mb-4">{syncStatus}. Vérifiez que le script SQL de Supabase a bien été exécuté, puis rechargez cette page. Vos données locales n'ont pas été remplacées.</p>
+          <button onClick={() => supabase.auth.signOut()} className="px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-semibold">Se déconnecter</button>
+        </div>
+      </div>
+    );
   }
 
   return (

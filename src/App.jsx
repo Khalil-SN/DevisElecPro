@@ -156,8 +156,8 @@ export default function App() {
   const [dataReady, setDataReady] = useState(false);
   const [syncEnabled, setSyncEnabled] = useState(false);
   const [syncStatus, setSyncStatus] = useState('Connexion à Supabase…');
-  const [syncUpdatedAt, setSyncUpdatedAt] = useState(null);
   const [syncConflict, setSyncConflict] = useState(false);
+  const syncUpdatedAtRef = useRef(null);
   const syncBusyRef = useRef(false);
   const [authMode, setAuthMode] = useState('login');
   const [authEmail, setAuthEmail] = useState('');
@@ -660,7 +660,7 @@ export default function App() {
     setDataReady(false);
     setSyncEnabled(false);
     setSyncConflict(false);
-    setSyncUpdatedAt(null);
+    syncUpdatedAtRef.current = null;
     setSyncStatus('Chargement de vos données…');
     (async () => {
       const { data, error } = await supabase
@@ -675,7 +675,7 @@ export default function App() {
         return;
       }
       if (data?.data) {
-        setSyncUpdatedAt(data.updated_at || null);
+        syncUpdatedAtRef.current = data.updated_at || null;
         const readLocal = (key) => {
           try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch { return null; }
         };
@@ -701,7 +701,7 @@ export default function App() {
         setCurrentQuoteId(null);
         setSyncStatus('Données chargées depuis votre compte');
       } else {
-        setSyncUpdatedAt(null);
+        syncUpdatedAtRef.current = null;
         const previousLocalOwner = localStorage.getItem('dep_supabase_migrated_v1');
         if (previousLocalOwner && previousLocalOwner !== user.id) {
           setProfile(DEFAULT_PROFILE);
@@ -730,13 +730,13 @@ export default function App() {
       setSyncStatus('Synchronisation…');
       const nextUpdatedAt = new Date().toISOString();
       try {
-        if (syncUpdatedAt) {
+        if (syncUpdatedAtRef.current) {
           // Compare-and-swap: update only the exact cloud version this device loaded.
           const { data: updated, error } = await supabase
             .from('user_data')
             .update({ data: payload, updated_at: nextUpdatedAt })
             .eq('user_id', user.id)
-            .eq('updated_at', syncUpdatedAt)
+            .eq('updated_at', syncUpdatedAtRef.current)
             .select('updated_at')
             .maybeSingle();
           if (error) throw error;
@@ -745,7 +745,7 @@ export default function App() {
             setSyncStatus('Conflit détecté : le cloud a changé sur un autre appareil. Vos données locales sont conservées ; aucune écriture n’a été faite.');
             return;
           }
-          setSyncUpdatedAt(updated.updated_at);
+          syncUpdatedAtRef.current = updated.updated_at;
           setSyncStatus('Synchronisé');
         } else {
           const { data: inserted, error } = await supabase
@@ -761,7 +761,7 @@ export default function App() {
             }
             throw error;
           }
-          setSyncUpdatedAt(inserted?.updated_at || nextUpdatedAt);
+          syncUpdatedAtRef.current = inserted?.updated_at || nextUpdatedAt;
           setSyncStatus('Synchronisé');
         }
       } catch (error) {
@@ -771,7 +771,7 @@ export default function App() {
       }
     }, 700);
     return () => clearTimeout(timer);
-  }, [user?.id, dataReady, syncEnabled, syncConflict, syncUpdatedAt, profile, catalog, clients, quotes]);
+  }, [user?.id, dataReady, syncEnabled, syncConflict, profile, catalog, clients, quotes]);
 
   const categories = [
     '1. Tableau & Protection',

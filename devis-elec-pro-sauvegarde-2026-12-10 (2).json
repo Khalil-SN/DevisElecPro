@@ -1,0 +1,841 @@
+{
+  "app": "DevisElecPro",
+  "version": 1,
+  "exportedAt": "2026-12-10T18:43:06.170Z",
+  "profile": {
+    "companyName": "Téranga Élec Services",
+    "phone": "+221 77 293 62 34",
+    "whatsapp": "+221 77 000 00 00",
+    "address": "Pikine / Dakar, Sénégal",
+    "ninea": "",
+    "rc": "",
+    "paymentTerms": "70 % d'acompte au démarrage pour l'achat du matériel, 30 % à la fin des travaux.",
+    "validityDays": 15,
+    "logo": "data:image/jpeg;base64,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AAAAAADwAQwAwAxiwAAAAAAAAAAAAAAAAAAAAAAAAAAABCBCxyhzwiAQAAAAAAAAAAAAAAAAAAAAAAAAAAAADhzjjyyChRgAAAAAAAAAAAAAAAAAAAAAAAAAAAATywCTQATRzgAAwAAAAAAAAAAAAAAAAAAAAAAAABCyADCgSzDiyADygwAAAAAAAAAAAAAAAAAAAAAABCThyyRTzTxghhiAwAAAAAAAAAAAAAAAAAAAABSBCDSThhDSijDDCgTggAAAAAAAAAAAAAAAAAAABCwxAiChRyiCAAASTywwgAAAAAAAAAAAAAAAAAAARTxCCShiRSwAAARjDgAAAAAAAAAAAAAAAAAAAABAiwTBQQDxzwQgBTyiQAAAAAAAAAAAAAAAAAAAAwySBwiiBjyAxgAAyQyAAAAAAAAAAAAAAAAAAABRjDAAwSTiABCwCQjzDwAAAAAAAAAAAAAAAAAAAAyQAAQwAiyzSShzAAzwgAAAAAAAAAAAAAAAAAAACygABQQAyAywgzyAjxigAAAAAAAAAAAAAAAAAAARgAAATwyxDDiwDBTigCAAAAAAAAAAAAAAAAAAABSAAAAAgAwgQBhAjiAwAAAAAAAAAAAAAAAAAAAABDSgABwyjBBiDwAjhzyAAAAAAAAAAAAAAAAAAAAADwgACDSQAjxihxjjihygAAAAAAAAAAAAAAAAAAABSgjxxigAACzCTygjgigAAAAAAAAAAAAAAAAAAABDyRTgAABRQyyABDACDQAAAAAAAAAAAAAAAAAAAAADCAAAAARgAAAAAABSjAAAAAAAAAAAAAAAAAAAAAAAAAAABDAAAAAAAACjAAAAAAAAAAAAAAAAAAAAAAAAACTTSAAAAAAAAACSQAAAAAAAAAAAAAAAAAAAAAAABBAAAAAAAAAAABAigAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/8QAFBEBAAAAAAAAAAAAAAAAAAAAoP/aAAgBAgEBPwA+P//EABQRAQAAAAAAAAAAAAAAAAAAAKD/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"
+  },
+  "catalog": [
+    {
+      "id": "tab-coffret-1",
+      "category": "1. Tableau & Protection",
+      "designation": "Coffret électrique encastré/saillie 1 rangée (13 modules)",
+      "unit": "U",
+      "unitPrice": 12000
+    },
+    {
+      "id": "tab-coffret-2",
+      "category": "1. Tableau & Protection",
+      "designation": "Coffret électrique encastré/saillie 2 rangées (26 modules)",
+      "unit": "U",
+      "unitPrice": 22000
+    },
+    {
+      "id": "tab-coffret-3",
+      "category": "1. Tableau & Protection",
+      "designation": "Coffret électrique encastré/saillie 3 rangées (39 modules)",
+      "unit": "U",
+      "unitPrice": 34000
+    },
+    {
+      "id": "tab-coffret-4",
+      "category": "1. Tableau & Protection",
+      "designation": "Coffret électrique encastré/saillie 4 rangées (52 modules)",
+      "unit": "U",
+      "unitPrice": 48000
+    },
+    {
+      "id": "tab-niche-mono",
+      "category": "1. Tableau & Protection",
+      "designation": "Niche / Coffret compteur monophasé (type Senelec)",
+      "unit": "U",
+      "unitPrice": 25000
+    },
+    {
+      "id": "tab-niche-tri",
+      "category": "1. Tableau & Protection",
+      "designation": "Niche / Coffret compteur triphasé (type Senelec)",
+      "unit": "U",
+      "unitPrice": 45000
+    },
+    {
+      "id": "tab-disj-branch-bi",
+      "category": "1. Tableau & Protection",
+      "designation": "Disjoncteur de branchement bipolaire (15/45A - 30/60A)",
+      "unit": "U",
+      "unitPrice": 28000
+    },
+    {
+      "id": "tab-disj-branch-tri",
+      "category": "1. Tableau & Protection",
+      "designation": "Disjoncteur de branchement tétrapolaire",
+      "unit": "U",
+      "unitPrice": 55000
+    },
+    {
+      "id": "tab-disj-compact",
+      "category": "1. Tableau & Protection",
+      "designation": "Disjoncteur compact 80A à 125A 230V",
+      "unit": "U",
+      "unitPrice": 45000
+    },
+    {
+      "id": "tab-inter-sect",
+      "category": "1. Tableau & Protection",
+      "designation": "Interrupteur sectionneur modulaire 230V",
+      "unit": "U",
+      "unitPrice": 9500
+    },
+    {
+      "id": "tab-repartiteur",
+      "category": "1. Tableau & Protection",
+      "designation": "Répartiteur modulaire 230V",
+      "unit": "U",
+      "unitPrice": 8500
+    },
+    {
+      "id": "tab-diff-40",
+      "category": "1. Tableau & Protection",
+      "designation": "Interrupteur différentiel 40A 30mA Type AC/A",
+      "unit": "U",
+      "unitPrice": 18500
+    },
+    {
+      "id": "tab-diff-63",
+      "category": "1. Tableau & Protection",
+      "designation": "Interrupteur différentiel 63A 30mA Type AC/A",
+      "unit": "U",
+      "unitPrice": 24000
+    },
+    {
+      "id": "tab-disj-10",
+      "category": "1. Tableau & Protection",
+      "designation": "Disjoncteur divisionnaire 10A (Éclairage)",
+      "unit": "U",
+      "unitPrice": 3000
+    },
+    {
+      "id": "tab-disj-16",
+      "category": "1. Tableau & Protection",
+      "designation": "Disjoncteur divisionnaire 16A (Prises)",
+      "unit": "U",
+      "unitPrice": 3000
+    },
+    {
+      "id": "tab-disj-20",
+      "category": "1. Tableau & Protection",
+      "designation": "Disjoncteur divisionnaire 20A (Climatiseur / Spécialisé)",
+      "unit": "U",
+      "unitPrice": 3500
+    },
+    {
+      "id": "tab-disj-32",
+      "category": "1. Tableau & Protection",
+      "designation": "Disjoncteur divisionnaire 32A (Cuisinière / Chauffe-eau)",
+      "unit": "U",
+      "unitPrice": 4500
+    },
+    {
+      "id": "tab-dismatic-16",
+      "category": "1. Tableau & Protection",
+      "designation": "Disjoncteur Dismatic 16A blanc",
+      "unit": "U",
+      "unitPrice": 4500
+    },
+    {
+      "id": "tab-parafoudre",
+      "category": "1. Tableau & Protection",
+      "designation": "Parafoudre modulaire 230V",
+      "unit": "U",
+      "unitPrice": 26000
+    },
+    {
+      "id": "tab-telerupteur",
+      "category": "1. Tableau & Protection",
+      "designation": "Télérupteur modulaire 16A",
+      "unit": "U",
+      "unitPrice": 11000
+    },
+    {
+      "id": "tab-minuterie",
+      "category": "1. Tableau & Protection",
+      "designation": "Minuterie modulaire 230V",
+      "unit": "U",
+      "unitPrice": 14500
+    },
+    {
+      "id": "tab-horloge",
+      "category": "1. Tableau & Protection",
+      "designation": "Horloge modulaire programmable",
+      "unit": "U",
+      "unitPrice": 18000
+    },
+    {
+      "id": "tab-sonnerie",
+      "category": "1. Tableau & Protection",
+      "designation": "Sonnerie modulaire 230V",
+      "unit": "U",
+      "unitPrice": 7500
+    },
+    {
+      "id": "tab-peigne",
+      "category": "1. Tableau & Protection",
+      "designation": "Peigne de raccordement horizontal (Phase + Neutre)",
+      "unit": "U",
+      "unitPrice": 4500
+    },
+    {
+      "id": "tab-piquet-terre",
+      "category": "1. Tableau & Protection",
+      "designation": "Piquet de terre galvanisé/cuivré 1,5m + bride",
+      "unit": "U",
+      "unitPrice": 6500
+    },
+    {
+      "id": "tab-barrette-terre",
+      "category": "1. Tableau & Protection",
+      "designation": "Barrette de coupure de terre + câble cuivre nu 25mm²",
+      "unit": "Ens",
+      "unitPrice": 8500
+    },
+    {
+      "id": "fil-15-rigide",
+      "category": "2. Fils, Câbles & Conduits",
+      "designation": "Fil rigide H07V-U 1,5 mm² (Rouge/Bleu/Vert-Jaune)",
+      "unit": "Rouleau (100m)",
+      "unitPrice": 14500
+    },
+    {
+      "id": "fil-25-rigide",
+      "category": "2. Fils, Câbles & Conduits",
+      "designation": "Fil rigide H07V-U 2,5 mm² (Rouge/Bleu/Vert-Jaune)",
+      "unit": "Rouleau (100m)",
+      "unitPrice": 22500
+    },
+    {
+      "id": "fil-4-rigide",
+      "category": "2. Fils, Câbles & Conduits",
+      "designation": "Fil rigide H07V-U 4 mm²",
+      "unit": "Rouleau (100m)",
+      "unitPrice": 36000
+    },
+    {
+      "id": "fil-6-rigide",
+      "category": "2. Fils, Câbles & Conduits",
+      "designation": "Fil rigide H07V-U 6 mm²",
+      "unit": "Rouleau (100m)",
+      "unitPrice": 54000
+    },
+    {
+      "id": "fil-15-souple",
+      "category": "2. Fils, Câbles & Conduits",
+      "designation": "Fil souple H07V-K 1,5 mm²",
+      "unit": "Rouleau (100m)",
+      "unitPrice": 16000
+    },
+    {
+      "id": "fil-25-souple",
+      "category": "2. Fils, Câbles & Conduits",
+      "designation": "Fil souple H07V-K 2,5 mm²",
+      "unit": "Rouleau (100m)",
+      "unitPrice": 24500
+    },
+    {
+      "id": "fil-4-souple",
+      "category": "2. Fils, Câbles & Conduits",
+      "designation": "Fil souple H07V-K 4 mm²",
+      "unit": "Rouleau (100m)",
+      "unitPrice": 39000
+    },
+    {
+      "id": "fil-6-souple",
+      "category": "2. Fils, Câbles & Conduits",
+      "designation": "Fil souple H07V-K 6 mm²",
+      "unit": "Rouleau (100m)",
+      "unitPrice": 58000
+    },
+    {
+      "id": "cab-r2v-3g15",
+      "category": "2. Fils, Câbles & Conduits",
+      "designation": "Câble rigide U-1000 R2V 3G1,5 mm²",
+      "unit": "Rouleau (100m)",
+      "unitPrice": 48000
+    },
+    {
+      "id": "cab-r2v-3g25",
+      "category": "2. Fils, Câbles & Conduits",
+      "designation": "Câble rigide U-1000 R2V 3G2,5 mm²",
+      "unit": "Rouleau (100m)",
+      "unitPrice": 72000
+    },
+    {
+      "id": "cab-r2v-3g4",
+      "category": "2. Fils, Câbles & Conduits",
+      "designation": "Câble rigide U-1000 R2V 3G4 mm²",
+      "unit": "Rouleau (100m)",
+      "unitPrice": 115000
+    },
+    {
+      "id": "cab-r2v-3g6",
+      "category": "2. Fils, Câbles & Conduits",
+      "designation": "Câble rigide U-1000 R2V 3G6 mm²",
+      "unit": "Rouleau (100m)",
+      "unitPrice": 165000
+    },
+    {
+      "id": "cab-souple-2x15",
+      "category": "2. Fils, Câbles & Conduits",
+      "designation": "Câble souple H07RN-F 2x1,5 mm²",
+      "unit": "Rouleau (100m)",
+      "unitPrice": 38000
+    },
+    {
+      "id": "cab-souple-3g15",
+      "category": "2. Fils, Câbles & Conduits",
+      "designation": "Câble souple H07RN-F 3G1,5 mm²",
+      "unit": "Rouleau (100m)",
+      "unitPrice": 52000
+    },
+    {
+      "id": "cab-souple-3g25",
+      "category": "2. Fils, Câbles & Conduits",
+      "designation": "Câble souple H07RN-F 3G2,5 mm²",
+      "unit": "Rouleau (100m)",
+      "unitPrice": 78000
+    },
+    {
+      "id": "cab-souple-3g4",
+      "category": "2. Fils, Câbles & Conduits",
+      "designation": "Câble souple H07RN-F 3G4 mm²",
+      "unit": "Rouleau (100m)",
+      "unitPrice": 125000
+    },
+    {
+      "id": "tube-annele-9",
+      "category": "2. Fils, Câbles & Conduits",
+      "designation": "Tube annelé Ø 9 mm",
+      "unit": "Rouleau (100m)",
+      "unitPrice": 6000
+    },
+    {
+      "id": "tube-annele-11",
+      "category": "2. Fils, Câbles & Conduits",
+      "designation": "Tube annelé Ø 11 mm",
+      "unit": "Rouleau (100m)",
+      "unitPrice": 7000
+    },
+    {
+      "id": "tube-annele-13",
+      "category": "2. Fils, Câbles & Conduits",
+      "designation": "Tube annelé Ø 13 mm",
+      "unit": "Rouleau (100m)",
+      "unitPrice": 8000
+    },
+    {
+      "id": "tube-annele-16",
+      "category": "2. Fils, Câbles & Conduits",
+      "designation": "Tube annelé Ø 16 mm",
+      "unit": "Rouleau (100m)",
+      "unitPrice": 9500
+    },
+    {
+      "id": "tube-annele-20",
+      "category": "2. Fils, Câbles & Conduits",
+      "designation": "Tube annelé Ø 20 mm",
+      "unit": "Rouleau (100m)",
+      "unitPrice": 12000
+    },
+    {
+      "id": "tube-annele-25",
+      "category": "2. Fils, Câbles & Conduits",
+      "designation": "Tube annelé Ø 25 mm",
+      "unit": "Rouleau (100m)",
+      "unitPrice": 16500
+    },
+    {
+      "id": "tube-annele-32",
+      "category": "2. Fils, Câbles & Conduits",
+      "designation": "Tube annelé Ø 32 mm",
+      "unit": "Rouleau (100m)",
+      "unitPrice": 24000
+    },
+    {
+      "id": "tube-annele-40",
+      "category": "2. Fils, Câbles & Conduits",
+      "designation": "Tube annelé Ø 40 mm",
+      "unit": "Rouleau (100m)",
+      "unitPrice": 34000
+    },
+    {
+      "id": "tube-annele-50",
+      "category": "2. Fils, Câbles & Conduits",
+      "designation": "Tube annelé Ø 50 mm",
+      "unit": "Rouleau (100m)",
+      "unitPrice": 46000
+    },
+    {
+      "id": "tube-pvc-16",
+      "category": "2. Fils, Câbles & Conduits",
+      "designation": "Tube PVC rigide IRL Ø16 (barre 3m)",
+      "unit": "U",
+      "unitPrice": 800
+    },
+    {
+      "id": "tube-pvc-20",
+      "category": "2. Fils, Câbles & Conduits",
+      "designation": "Tube PVC rigide IRL Ø20 (barre 3m)",
+      "unit": "U",
+      "unitPrice": 1100
+    },
+    {
+      "id": "boite-enc-67",
+      "category": "2. Fils, Câbles & Conduits",
+      "designation": "Boîte d'encastrement Ø67 prof. 40/50mm",
+      "unit": "U",
+      "unitPrice": 250
+    },
+    {
+      "id": "boite-deriv",
+      "category": "2. Fils, Câbles & Conduits",
+      "designation": "Boîte de dérivation étanche 100x100mm",
+      "unit": "U",
+      "unitPrice": 1500
+    },
+    {
+      "id": "wago-boite",
+      "category": "2. Fils, Câbles & Conduits",
+      "designation": "Bornes de connexion rapide type Wago (lot de 50)",
+      "unit": "Boîte",
+      "unitPrice": 4500
+    },
+    {
+      "id": "app-inter-sa",
+      "category": "3. Appareillage",
+      "designation": "Interrupteur simple allumage complet",
+      "unit": "U",
+      "unitPrice": 1500
+    },
+    {
+      "id": "app-inter-da",
+      "category": "3. Appareillage",
+      "designation": "Interrupteur double allumage complet",
+      "unit": "U",
+      "unitPrice": 2200
+    },
+    {
+      "id": "app-inter-vv",
+      "category": "3. Appareillage",
+      "designation": "Interrupteur va-et-vient complet",
+      "unit": "U",
+      "unitPrice": 1800
+    },
+    {
+      "id": "app-permutateur",
+      "category": "3. Appareillage",
+      "designation": "Interrupteur permutateur complet",
+      "unit": "U",
+      "unitPrice": 3200
+    },
+    {
+      "id": "app-bp",
+      "category": "3. Appareillage",
+      "designation": "Bouton poussoir encastré complet",
+      "unit": "U",
+      "unitPrice": 2000
+    },
+    {
+      "id": "app-bp-lum",
+      "category": "3. Appareillage",
+      "designation": "Poussoir lumineux avec voyant",
+      "unit": "U",
+      "unitPrice": 2800
+    },
+    {
+      "id": "app-variateur",
+      "category": "3. Appareillage",
+      "designation": "Variateur de lumière rotatif/poussoir",
+      "unit": "U",
+      "unitPrice": 8500
+    },
+    {
+      "id": "app-detecteur-mvt",
+      "category": "3. Appareillage",
+      "designation": "Interrupteur détecteur de mouvement mural",
+      "unit": "U",
+      "unitPrice": 9500
+    },
+    {
+      "id": "app-volet-3pos",
+      "category": "3. Appareillage",
+      "designation": "Interrupteur / Poussoir volet roulant 3 positions",
+      "unit": "U",
+      "unitPrice": 4500
+    },
+    {
+      "id": "app-vmc-2pos",
+      "category": "3. Appareillage",
+      "designation": "Interrupteur VMC 2 positions",
+      "unit": "U",
+      "unitPrice": 3500
+    },
+    {
+      "id": "app-prise-2pt",
+      "category": "3. Appareillage",
+      "designation": "Prise de courant 2P+T 16A complète",
+      "unit": "U",
+      "unitPrice": 1800
+    },
+    {
+      "id": "app-prise-etanche",
+      "category": "3. Appareillage",
+      "designation": "Prise de courant 2P+T étanche IP55",
+      "unit": "U",
+      "unitPrice": 3500
+    },
+    {
+      "id": "app-prise-usb",
+      "category": "3. Appareillage",
+      "designation": "Prise murale 2 ports USB (ou 2P+T + USB)",
+      "unit": "U",
+      "unitPrice": 6500
+    },
+    {
+      "id": "app-prise-tv",
+      "category": "3. Appareillage",
+      "designation": "Prise Télévision simple / TV F",
+      "unit": "U",
+      "unitPrice": 2500
+    },
+    {
+      "id": "app-prise-tv-sat",
+      "category": "3. Appareillage",
+      "designation": "Prise TV / Radio / SAT triple sortie",
+      "unit": "U",
+      "unitPrice": 4500
+    },
+    {
+      "id": "app-prise-rj45",
+      "category": "3. Appareillage",
+      "designation": "Prise informatique Ethernet RJ45 Cat.6",
+      "unit": "U",
+      "unitPrice": 3500
+    },
+    {
+      "id": "app-prise-tel",
+      "category": "3. Appareillage",
+      "designation": "Prise téléphone RJ11 / RJ12 Cat.3",
+      "unit": "U",
+      "unitPrice": 2500
+    },
+    {
+      "id": "ecl-spot-led",
+      "category": "4. Éclairage",
+      "designation": "Spot LED encastrable 7W / 9W blanc chaud ou froid",
+      "unit": "U",
+      "unitPrice": 2500
+    },
+    {
+      "id": "ecl-plafonnier",
+      "category": "4. Éclairage",
+      "designation": "Plafonnier LED rond/carré 18W / 24W",
+      "unit": "U",
+      "unitPrice": 6500
+    },
+    {
+      "id": "ecl-reglette",
+      "category": "4. Éclairage",
+      "designation": "Réglette LED 120cm 36W complète",
+      "unit": "U",
+      "unitPrice": 4500
+    },
+    {
+      "id": "ecl-hublot",
+      "category": "4. Éclairage",
+      "designation": "Hublot LED étanche extérieur IP65",
+      "unit": "U",
+      "unitPrice": 5500
+    },
+    {
+      "id": "ecl-projecteur",
+      "category": "4. Éclairage",
+      "designation": "Projecteur LED extérieur 50W IP65",
+      "unit": "U",
+      "unitPrice": 12000
+    },
+    {
+      "id": "spe-clim",
+      "category": "5. Gros équipements / Spécialisés",
+      "designation": "Kit alimentation climatiseur split (Disj 20A + câble + sortie)",
+      "unit": "Ens",
+      "unitPrice": 18000
+    },
+    {
+      "id": "spe-chauffe-eau",
+      "category": "5. Gros équipements / Spécialisés",
+      "designation": "Kit raccordement chauffe-eau électrique",
+      "unit": "Ens",
+      "unitPrice": 15000
+    },
+    {
+      "id": "spe-surpresseur",
+      "category": "5. Gros équipements / Spécialisés",
+      "designation": "Coffret commande & protection pompe surpresseur",
+      "unit": "Ens",
+      "unitPrice": 35000
+    },
+    {
+      "id": "spe-visiophone",
+      "category": "5. Gros équipements / Spécialisés",
+      "designation": "Kit interphone / visiophone filaire complet",
+      "unit": "Ens",
+      "unitPrice": 65000
+    }
+  ],
+  "clients": [],
+  "quotes": [
+    {
+      "id": "q-73a8d4e1-949c-4754-bab2-8536c5eec7bc",
+      "date": "2026-12-10",
+      "type": "Devis",
+      "lines": [
+        {
+          "id": "est-1796927782403-1",
+          "qty": 2,
+          "unit": "Rouleau (100m)",
+          "category": "2. Fils, Câbles & Conduits",
+          "catalogId": "fil-15-rigide",
+          "unitPrice": 14500,
+          "designation": "Fil rigide H07V-U 1,5 mm² (Rouge/Bleu/Vert-Jaune)"
+        },
+        {
+          "id": "est-1796927782404-2",
+          "qty": 4,
+          "unit": "Rouleau (100m)",
+          "category": "2. Fils, Câbles & Conduits",
+          "catalogId": "fil-25-rigide",
+          "unitPrice": 22500,
+          "designation": "Fil rigide H07V-U 2,5 mm² (Rouge/Bleu/Vert-Jaune)"
+        },
+        {
+          "id": "est-1796927782404-3",
+          "qty": 1,
+          "unit": "Rouleau (100m)",
+          "category": "2. Fils, Câbles & Conduits",
+          "catalogId": "tube-annele-16",
+          "unitPrice": 9500,
+          "designation": "Tube annelé Ø 16 mm"
+        },
+        {
+          "id": "est-1796927782404-4",
+          "qty": 3,
+          "unit": "Rouleau (100m)",
+          "category": "2. Fils, Câbles & Conduits",
+          "catalogId": "tube-annele-20",
+          "unitPrice": 12000,
+          "designation": "Tube annelé Ø 20 mm"
+        },
+        {
+          "id": "est-1796927782404-5",
+          "qty": 26,
+          "unit": "U",
+          "category": "2. Fils, Câbles & Conduits",
+          "catalogId": "boite-enc-67",
+          "unitPrice": 250,
+          "designation": "Boîte d'encastrement Ø67 prof. 40/50mm"
+        },
+        {
+          "id": "est-1796927782404-6",
+          "qty": 8,
+          "unit": "U",
+          "category": "3. Appareillage",
+          "catalogId": "app-inter-sa",
+          "unitPrice": 1500,
+          "designation": "Interrupteur simple allumage complet"
+        },
+        {
+          "id": "est-1796927782404-7",
+          "qty": 15,
+          "unit": "U",
+          "category": "3. Appareillage",
+          "catalogId": "app-prise-2pt",
+          "unitPrice": 1800,
+          "designation": "Prise de courant 2P+T 16A complète"
+        },
+        {
+          "id": "est-1796927782404-8",
+          "qty": 1,
+          "unit": "U",
+          "category": "1. Tableau & Protection",
+          "catalogId": "tab-disj-10",
+          "unitPrice": 3000,
+          "designation": "Disjoncteur divisionnaire 10A (Éclairage)"
+        },
+        {
+          "id": "est-1796927782404-9",
+          "qty": 2,
+          "unit": "U",
+          "category": "1. Tableau & Protection",
+          "catalogId": "tab-disj-16",
+          "unitPrice": 3000,
+          "designation": "Disjoncteur divisionnaire 16A (Prises)"
+        },
+        {
+          "id": "est-1796927782404-10",
+          "qty": 2,
+          "unit": "U",
+          "category": "1. Tableau & Protection",
+          "catalogId": "tab-disj-20",
+          "unitPrice": 3500,
+          "designation": "Disjoncteur divisionnaire 20A (Climatiseur / Spécialisé)"
+        },
+        {
+          "id": "est-1796927782404-11",
+          "qty": 1,
+          "unit": "Ens",
+          "category": "5. Gros équipements / Spécialisés",
+          "catalogId": "spe-chauffe-eau",
+          "unitPrice": 15000,
+          "designation": "Kit raccordement chauffe-eau électrique"
+        }
+      ],
+      "notes": "",
+      "number": "DEV-2026-002",
+      "status": "Brouillon",
+      "clientId": "",
+      "createdAt": "2026-12-10T18:35:54.469Z",
+      "enableTva": false,
+      "updatedAt": "2026-12-10T18:36:22.404Z",
+      "clientName": "Test",
+      "clientPhone": "+221 775436754",
+      "siteAddress": "Pikine ",
+      "laborPercent": 35,
+      "depositPercent": 70,
+      "showUnitPrices": true,
+      "laborUsePercent": false,
+      "laborDirectAmount": 0
+    },
+    {
+      "id": "q-ea0f2949-7085-467f-a99d-476a4522508c",
+      "date": "2026-12-10",
+      "type": "Devis",
+      "lines": [
+        {
+          "id": "est-1796927081478-1",
+          "qty": 2,
+          "unit": "Rouleau (100m)",
+          "category": "2. Fils, Câbles & Conduits",
+          "catalogId": "fil-15-rigide",
+          "unitPrice": 14500,
+          "designation": "Fil rigide H07V-U 1,5 mm² (Rouge/Bleu/Vert-Jaune)"
+        },
+        {
+          "id": "est-1796927081478-2",
+          "qty": 4,
+          "unit": "Rouleau (100m)",
+          "category": "2. Fils, Câbles & Conduits",
+          "catalogId": "fil-25-rigide",
+          "unitPrice": 22500,
+          "designation": "Fil rigide H07V-U 2,5 mm² (Rouge/Bleu/Vert-Jaune)"
+        },
+        {
+          "id": "est-1796927081478-3",
+          "qty": 1,
+          "unit": "Rouleau (100m)",
+          "category": "2. Fils, Câbles & Conduits",
+          "catalogId": "tube-annele-16",
+          "unitPrice": 9500,
+          "designation": "Tube annelé Ø 16 mm"
+        },
+        {
+          "id": "est-1796927081478-4",
+          "qty": 3,
+          "unit": "Rouleau (100m)",
+          "category": "2. Fils, Câbles & Conduits",
+          "catalogId": "tube-annele-20",
+          "unitPrice": 12000,
+          "designation": "Tube annelé Ø 20 mm"
+        },
+        {
+          "id": "est-1796927081478-5",
+          "qty": 26,
+          "unit": "U",
+          "category": "2. Fils, Câbles & Conduits",
+          "catalogId": "boite-enc-67",
+          "unitPrice": 250,
+          "designation": "Boîte d'encastrement Ø67 prof. 40/50mm"
+        },
+        {
+          "id": "est-1796927081478-6",
+          "qty": 8,
+          "unit": "U",
+          "category": "3. Appareillage",
+          "catalogId": "app-inter-sa",
+          "unitPrice": 1500,
+          "designation": "Interrupteur simple allumage complet"
+        },
+        {
+          "id": "est-1796927081478-7",
+          "qty": 15,
+          "unit": "U",
+          "category": "3. Appareillage",
+          "catalogId": "app-prise-2pt",
+          "unitPrice": 1800,
+          "designation": "Prise de courant 2P+T 16A complète"
+        },
+        {
+          "id": "est-1796927081478-8",
+          "qty": 1,
+          "unit": "U",
+          "category": "1. Tableau & Protection",
+          "catalogId": "tab-disj-10",
+          "unitPrice": 3000,
+          "designation": "Disjoncteur divisionnaire 10A (Éclairage)"
+        },
+        {
+          "id": "est-1796927081478-9",
+          "qty": 2,
+          "unit": "U",
+          "category": "1. Tableau & Protection",
+          "catalogId": "tab-disj-16",
+          "unitPrice": 3000,
+          "designation": "Disjoncteur divisionnaire 16A (Prises)"
+        },
+        {
+          "id": "est-1796927081478-10",
+          "qty": 2,
+          "unit": "U",
+          "category": "1. Tableau & Protection",
+          "catalogId": "tab-disj-20",
+          "unitPrice": 3500,
+          "designation": "Disjoncteur divisionnaire 20A (Climatiseur / Spécialisé)"
+        },
+        {
+          "id": "est-1796927081478-11",
+          "qty": 1,
+          "unit": "Ens",
+          "category": "5. Gros équipements / Spécialisés",
+          "catalogId": "spe-chauffe-eau",
+          "unitPrice": 15000,
+          "designation": "Kit raccordement chauffe-eau électrique"
+        }
+      ],
+      "notes": "",
+      "number": "DEV-2026-001",
+      "status": "Brouillon",
+      "clientId": "",
+      "createdAt": "2026-12-10T18:24:19.883Z",
+      "enableTva": false,
+      "updatedAt": "2026-12-10T18:26:38.040Z",
+      "clientName": "Cheikh",
+      "clientPhone": "+221 77 260 76 78",
+      "siteAddress": "Keur Massar",
+      "laborPercent": 35,
+      "depositPercent": 70,
+      "showUnitPrices": true,
+      "laborUsePercent": false,
+      "laborDirectAmount": 150000
+    }
+  ],
+  "deletedQuoteIds": [
+    "q-conflict-e0f4ce75-62c6-4d60-90d0-53750527f0f9",
+    "q-648ad4c0-8247-433f-8cc3-619357f82f2c"
+  ]
+}

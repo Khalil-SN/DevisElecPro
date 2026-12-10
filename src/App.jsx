@@ -384,8 +384,32 @@ export default function App() {
     return '';
   };
 
-  // Partage du récapitulatif du devis sur WhatsApp
-  const handleWhatsAppShare = (quote) => {
+  // Génère un vrai PDF à partir de la feuille A4 affichée.
+  const createQuotePdf = async (quote) => {
+    const element = document.getElementById('quote-pdf-sheet');
+    if (!element) throw new Error("Ouvrez d'abord l'aperçu du document.");
+
+    const html2pdfModule = await import('html2pdf.js');
+    const html2pdf = html2pdfModule.default || html2pdfModule;
+    const safeNumber = String(quote.number || 'devis').replace(/[^a-z0-9-_]/gi, '-');
+    const filename = `${safeNumber}.pdf`;
+    const blob = await html2pdf()
+      .set({
+        margin: [8, 8, 8, 8],
+        filename,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        pagebreak: { mode: ['css', 'legacy'], avoid: ['tr'] }
+      })
+      .from(element)
+      .outputPdf('blob');
+
+    return new File([blob], filename, { type: 'application/pdf' });
+  };
+
+  // Partage le PDF réel avec le récapitulatif WhatsApp.
+  const handleWhatsAppShare = async (quote) => {
     const totals = calculateTotals(quote);
     const phoneClean = normalizeWhatsAppPhone(quote.clientPhone);
     const msg = [
@@ -401,13 +425,39 @@ export default function App() {
       `Acompte démarrage (${quote.depositPercent}%) : *${formatFCFA(totals.depositAmount)}*`,
       `------------------------`,
       `Contact : ${profile.phone}`
-    ].filter(Boolean).join('\n');
+    ].filter(Boolean).join('\\n');
 
-    const url = phoneClean
-      ? `https://wa.me/${phoneClean}?text=${encodeURIComponent(msg)}`
-      : `https://wa.me/?text=${encodeURIComponent(msg)}`;
-    // Ouvre WhatsApp avec le récapitulatif prérempli. L'utilisateur confirme l'envoi.
-    window.open(url, '_blank', 'noopener,noreferrer');
+    try {
+      const pdfFile = await createQuotePdf(quote);
+      if (navigator.share && navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+        await navigator.share({
+          files: [pdfFile],
+          title: `${quote.type} ${quote.number}`,
+          text: msg
+        });
+        return;
+      }
+
+      // Repli : télécharge le PDF, puis ouvre WhatsApp pour joindre le fichier depuis Fichiers.
+      const objectUrl = URL.createObjectURL(pdfFile);
+      const link = document.createElement('a');
+      link.href = objectUrl;
+      link.download = pdfFile.name;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
+
+      const fallbackMessage = `${msg}\\n\\nLe PDF ${pdfFile.name} a été téléchargé. Joignez-le à ce message depuis WhatsApp.`;
+      const url = phoneClean
+        ? `https://wa.me/${phoneClean}?text=${encodeURIComponent(fallbackMessage)}`
+        : `https://wa.me/?text=${encodeURIComponent(fallbackMessage)}`;
+      window.location.href = url;
+    } catch (error) {
+      if (error?.name === 'AbortError') return;
+      console.error('Erreur de génération ou de partage PDF :', error);
+      window.alert("Impossible de créer ou partager le PDF. Utilisez « Imprimer / Enregistrer PDF » pour l'enregistrer.");
+    }
   };
 
   // Upload logo
@@ -1270,11 +1320,11 @@ export default function App() {
                     <span>Aperçu PDF</span>
                   </button>
                   <button
-                    onClick={() => handleWhatsAppShare(currentQuote)}
+                    onClick={() => setActiveTab('preview')}
                     className="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-1.5"
                   >
                     <Share2 className="w-4 h-4" />
-                    <span>Envoyer WhatsApp</span>
+                    <span>Préparer PDF WhatsApp</span>
                   </button>
                 </div>
               </div>
@@ -1311,7 +1361,7 @@ export default function App() {
             </div>
 
             {/* Feuille A4 */}
-            <div className="bg-white p-6 sm:p-10 rounded-2xl border border-slate-200 shadow-sm max-w-4xl mx-auto space-y-6">
+            <div id="quote-pdf-sheet" className="bg-white p-6 sm:p-10 rounded-2xl border border-slate-200 shadow-sm max-w-4xl mx-auto space-y-6">
               {/* En-tête document */}
               <div className="flex flex-col sm:flex-row justify-between items-start gap-6 border-b-2 border-slate-900 pb-6">
                 <div className="flex items-start gap-4">

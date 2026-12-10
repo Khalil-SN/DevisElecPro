@@ -2372,9 +2372,9 @@ export default function App() {
             </div>
 
             {/* Feuille A4 */}
-            <div id="quote-pdf-sheet" className="bg-white p-6 sm:p-10 rounded-2xl border border-slate-200 shadow-sm max-w-4xl mx-auto space-y-6">
+            <div id="quote-pdf-sheet" className="bg-white rounded-2xl border border-slate-200 mx-auto space-y-6" style={{ width: "733px", minWidth: "733px", maxWidth: "733px", boxSizing: "border-box", padding: "40px", boxShadow: "none" }}>
               {/* En-tête document */}
-              <div className="flex flex-col sm:flex-row justify-between items-start gap-6 border-b-2 border-slate-900 pb-6">
+              <div className="flex justify-between items-start gap-6 border-b-2 border-slate-900 pb-6" style={{ display: "flex", flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: "24px", width: "100%" }}>
                 <div className="flex items-start gap-4">
                   {profile.logo ? (
                     <img src={profile.logo} alt="Logo" className="w-16 h-16 object-contain rounded-lg border border-slate-200" />
@@ -2396,9 +2396,9 @@ export default function App() {
                   </div>
                 </div>
 
-                <div className="sm:text-right">
-                  <span className="relative inline-block isolate px-3 py-1 text-center before:content-[''] before:absolute before:top-[20%] before:bottom-0 before:left-0 before:right-0 before:rounded-lg before:bg-slate-900">
-                    <span className="relative z-10 text-amber-400 font-bold text-sm uppercase tracking-wide">
+                <div className="text-right" style={{ flex: "0 0 auto", minWidth: "150px", textAlign: "right" }}>
+                  <span className="inline-flex items-center justify-center rounded-lg px-3 py-1 text-center" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", minHeight: "30px", padding: "6px 12px", boxSizing: "border-box", backgroundColor: "#0f172a", borderRadius: "8px", textAlign: "center" }}>
+                    <span className="text-amber-400 font-bold text-sm uppercase tracking-wide" style={{ color: "#fbbf24", fontWeight: 700, fontSize: "14px", lineHeight: "18px", letterSpacing: "0.05em", whiteSpace: "nowrap" }}>
                       {currentQuote.type}
                     </span>
                   </span>

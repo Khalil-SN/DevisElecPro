@@ -1935,6 +1935,32 @@ export default function App() {
                     <span>Acompte démarrage ({currentQuote.depositPercent} %) :</span>
                     <span>{formatFCFA(totals.depositAmount)}</span>
                   </div>
+                  {currentQuote.type === 'Facture' && (() => {
+                    const paymentSummary = getPaymentSummary(currentQuote);
+                    return (
+                      <>
+                        <div className="flex justify-between text-emerald-700 pt-1">
+                          <span>Total encaissé :</span>
+                          <strong>{formatFCFA(paymentSummary.paid)}</strong>
+                        </div>
+                        <div className="flex justify-between font-bold text-rose-700">
+                          <span>Reste à payer :</span>
+                          <strong>{formatFCFA(paymentSummary.remaining)}</strong>
+                        </div>
+                        {paymentSummary.payments.length > 0 && (
+                          <div className="border-t border-slate-200 pt-2 mt-2">
+                            <p className="font-bold text-slate-700 mb-1">Règlements enregistrés :</p>
+                            {paymentSummary.payments.map((payment) => (
+                              <p key={payment.id} className="flex justify-between gap-2 text-[10px] text-slate-600">
+                                <span>{payment.date} · {payment.method}</span>
+                                <span>{formatFCFA(payment.amount)}</span>
+                              </p>
+                            ))}
+                          </div>
+                        )}
+                      </>
+                    );
+                  })()}
                 </div>
               </div>
             </div>

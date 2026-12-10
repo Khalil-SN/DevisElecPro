@@ -138,37 +138,62 @@ const getLocalDate = () => {
   return `${year}-${month}-${day}`;
 };
 
-// Fusionne les devis locaux et cloud : le numéro de document est la clé métier.
-const mergeQuotesByNumber = (localQuotes = [], cloudQuotes = []) => {
+// Identifiant stable pour chaque document. Les anciens devis sans ID reçoivent
+// une identité déterministe afin que deux appareils reconnaissent le même document.
+const createDocumentId = (prefix = 'q') => {
+  const randomId = globalThis.crypto?.randomUUID?.();
+  return randomId ? `${prefix}-${randomId}` : `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+};
+
+const normalizeQuoteIdentity = (quote) => {
+  if (quote?.id) return quote;
+  const legacyKey = [
+    String(quote?.type || 'Devis').trim().toLowerCase(),
+    String(quote?.number || '').trim().toUpperCase(),
+    String(quote?.clientName || '').trim().toLowerCase()
+  ].join('|');
+  let hash = 2166136261;
+  for (let i = 0; i < legacyKey.length; i += 1) {
+    hash ^= legacyKey.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return { ...quote, id: `legacy-${(hash >>> 0).toString(36)}` };
+};
+
+// La fusion utilise désormais l'ID permanent, jamais le numéro seul.
+const mergeQuotesById = (localQuotes = [], cloudQuotes = []) => {
   const result = [];
   const positions = new Map();
-  const keyOf = (quote) => {
-    const number = String(quote?.number || '').trim().toUpperCase();
-    return number || `ID:${quote?.id || JSON.stringify(quote)}`;
-  };
   const timestampOf = (quote) => {
     const value = quote?.updatedAt || quote?.updated_at || quote?.modifiedAt || quote?.modified_at;
     const time = value ? new Date(value).getTime() : 0;
     return Number.isFinite(time) ? time : 0;
   };
-  (cloudQuotes || []).forEach((quote) => {
-    const key = keyOf(quote);
+  (cloudQuotes || []).map(normalizeQuoteIdentity).forEach((quote) => {
+    const key = String(quote.id);
     if (positions.has(key)) return;
     positions.set(key, result.length);
     result.push(quote);
   });
-  (localQuotes || []).forEach((quote) => {
-    const key = keyOf(quote);
+  (localQuotes || []).map(normalizeQuoteIdentity).forEach((quote) => {
+    const key = String(quote.id);
     if (!positions.has(key)) {
       positions.set(key, result.length);
       result.push(quote);
       return;
     }
     const index = positions.get(key);
-    // Si les deux versions portent une date de modification, garder la plus récente.
-    // Sans date fiable, le cloud reste la version de référence et la copie locale
-    // complète a déjà été conservée dans l'archive de récupération.
-    if (timestampOf(quote) > timestampOf(result[index])) result[index] = quote;
+    const existing = result[index];
+    const sameDocument = String(existing.number || '').trim().toUpperCase() === String(quote.number || '').trim().toUpperCase()
+      && String(existing.clientName || '').trim().toLowerCase() === String(quote.clientName || '').trim().toLowerCase()
+      && String(existing.type || 'Devis') === String(quote.type || 'Devis');
+    // Une collision d'ID avec des documents métier différents ne doit jamais écraser
+    // l'un des deux : on conserve les deux entrées pour contrôle.
+    if (!sameDocument) {
+      result.push({ ...quote, id: createDocumentId('q-conflict') });
+      return;
+    }
+    if (timestampOf(quote) > timestampOf(existing)) result[index] = quote;
   });
   return result;
 };
@@ -249,7 +274,7 @@ export default function App() {
       const saved = localStorage.getItem('dep_quotes_v2');
       if (saved) {
         return JSON.parse(saved).map((q) => ({
-          ...q,
+          ...normalizeQuoteIdentity(q),
           lines: (q.lines || []).map((l) => ({
             ...l,
             designation: (l.designation || '').replace(/Gaine ICTA/gi, 'Tube annelé')
@@ -377,8 +402,9 @@ export default function App() {
   const handleCreateNewQuote = (prefillClient = null) => {
     const today = getLocalDate();
     const newQuote = {
-      id: 'q-' + Date.now(),
+      id: createDocumentId('q'),
       number: nextDocumentNumber(quotes, 'DEV', today),
+      createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       type: 'Devis',
       date: today,
@@ -405,8 +431,9 @@ export default function App() {
     const today = getLocalDate();
     const copy = {
       ...quote,
-      id: 'q-' + Date.now(),
+      id: createDocumentId('q'),
       number: nextDocumentNumber(quotes, 'DEV', today),
+      createdAt: new Date().toISOString(),
       type: 'Devis',
       date: today,
       status: 'Brouillon',
@@ -431,8 +458,9 @@ export default function App() {
     const now = new Date().toISOString();
     const invoice = {
       ...quote,
-      id: 'fac-' + Date.now(),
+      id: createDocumentId('fac'),
       number: nextDocumentNumber(quotes, 'FAC'),
+      createdAt: now,
       type: 'Facture',
       status: 'Facturé',
       date: getLocalDate(),
@@ -720,7 +748,7 @@ export default function App() {
         setProfile({ ...DEFAULT_PROFILE, ...backup.profile });
         setCatalog(backup.catalog);
         setClients(backup.clients);
-        setQuotes(backup.quotes);
+        setQuotes(backup.quotes.map(normalizeQuoteIdentity));
         setCurrentQuoteId(null);
         setActiveTab('dashboard');
         window.alert('Sauvegarde restaurée avec succès.');
@@ -860,7 +888,7 @@ export default function App() {
         if (Array.isArray(saved.clients)) setClients(saved.clients);
         let localQuotesWereMerged = false;
         if (Array.isArray(saved.quotes)) {
-          const mergedQuotes = mergeQuotesByNumber(localSnapshot.quotes || [], saved.quotes);
+          const mergedQuotes = mergeQuotesById(localSnapshot.quotes || [], saved.quotes);
           setQuotes(mergedQuotes);
           localQuotesWereMerged = JSON.stringify(mergedQuotes) !== JSON.stringify(saved.quotes);
         }

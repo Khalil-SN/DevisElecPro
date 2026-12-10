@@ -350,7 +350,25 @@ export default function App() {
       prev.map((q) => {
         if (q.id !== currentQuote.id) return q;
         const changes = typeof updater === 'function' ? updater(q) : updater;
-        return { ...q, ...changes, updatedAt: new Date().toISOString() };
+        const nextQuote = { ...q, ...changes, updatedAt: new Date().toISOString() };
+
+        // Le statut d'une facture est toujours calculé depuis les règlements réels
+        // et le montant actuel : une modification du devis ne laisse pas un statut périmé.
+        if (nextQuote.type === 'Facture') {
+          const payments = Array.isArray(nextQuote.payments) ? nextQuote.payments : [];
+          const paid = payments.reduce(
+            (sum, payment) => sum + Math.max(0, Number(payment.amount) || 0),
+            0
+          );
+          const total = calculateTotals(nextQuote).grandTotal;
+          if (paid > 0) {
+            nextQuote.status = paid >= total ? 'Payée' : 'Partiellement payée';
+          } else if (['Payée', 'Partiellement payée'].includes(nextQuote.status)) {
+            nextQuote.status = 'Facturé';
+          }
+        }
+
+        return nextQuote;
       })
     );
   };
@@ -1218,9 +1236,14 @@ export default function App() {
                   <select
                     value={currentQuote.status}
                     onChange={(e) => updateCurrentQuote({ status: e.target.value })}
-                    className="text-xs font-semibold px-3 py-1.5 rounded-xl bg-amber-100 text-amber-900 border-0 focus:ring-2 focus:ring-amber-500"
+                    disabled={currentQuote.type === 'Facture'}
+                    title={currentQuote.type === 'Facture' ? 'Le statut est calculé automatiquement à partir des règlements.' : undefined}
+                    className="text-xs font-semibold px-3 py-1.5 rounded-xl bg-amber-100 text-amber-900 border-0 focus:ring-2 focus:ring-amber-500 disabled:opacity-80 disabled:cursor-not-allowed"
                   >
-                    {['Brouillon', 'Envoyé', 'Accepté', 'Refusé', 'Facturé', 'Partiellement payée', 'Payée'].map((st) => (
+                    {(currentQuote.type === 'Facture'
+                      ? ['Facturé', 'Partiellement payée', 'Payée']
+                      : ['Brouillon', 'Envoyé', 'Accepté', 'Refusé']
+                    ).map((st) => (
                       <option key={st} value={st}>{st}</option>
                     ))}
                   </select>

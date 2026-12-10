@@ -735,7 +735,15 @@ export default function App() {
           margin: [8, 8, 8, 8],
           filename,
           image: { type: 'jpeg', quality: 0.98 },
-          html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false },
+          html2canvas: {
+            scale: 2,
+            useCORS: true,
+            backgroundColor: '#ffffff',
+            logging: false,
+            // Sur iOS, html2canvas utilise sinon la largeur du petit écran :
+            // les media queries sm:* restent désactivées malgré la feuille élargie.
+            ...(isIOS ? { windowWidth: 896, windowHeight: Math.max(window.innerHeight, element.scrollHeight) } : {})
+          },
           jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
           pagebreak: { mode: ['css', 'legacy'], avoid: ['tr'] }
         })

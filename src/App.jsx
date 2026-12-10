@@ -896,13 +896,53 @@ export default function App() {
     setNewCatItem({ ...newCatItem, designation: '', unitPrice: '' });
   };
 
-  // Nouveau client
+  // Gestion du répertoire clients
   const [newClient, setNewClient] = useState({ name: '', phone: '+221 ', address: '' });
+  const [editingClientId, setEditingClientId] = useState(null);
+  const [editingClient, setEditingClient] = useState({ name: '', phone: '', address: '' });
   const handleAddClient = (e) => {
     e.preventDefault();
     if (!newClient.name.trim()) return;
-    setClients((prev) => [{ id: 'cli-' + Date.now(), ...newClient }, ...prev]);
+    setClients((prev) => [{ id: 'cli-' + Date.now(), ...newClient, name: newClient.name.trim() }, ...prev]);
     setNewClient({ name: '', phone: '+221 ', address: '' });
+  };
+  const handleStartEditClient = (client) => {
+    setEditingClientId(client.id);
+    setEditingClient({ name: client.name || '', phone: client.phone || '', address: client.address || '' });
+  };
+  const handleSaveClient = (e) => {
+    e.preventDefault();
+    if (!editingClientId || !editingClient.name.trim()) return;
+    const previous = clients.find((client) => client.id === editingClientId);
+    if (!previous) return;
+    const updatedName = editingClient.name.trim();
+    setClients((prev) => prev.map((client) => client.id === editingClientId
+      ? { ...client, ...editingClient, name: updatedName }
+      : client));
+    // Conserver le lien des anciens devis avec le client après un changement de nom.
+    setQuotes((prev) => prev.map((quote) =>
+      quote.clientId === editingClientId || (!quote.clientId && quote.clientName === previous.name)
+        ? { ...quote, clientId: editingClientId, clientName: updatedName }
+        : quote
+    ));
+    setEditingClientId(null);
+    setEditingClient({ name: '', phone: '', address: '' });
+  };
+  const handleCancelEditClient = () => {
+    setEditingClientId(null);
+    setEditingClient({ name: '', phone: '', address: '' });
+  };
+  const handleDeleteClient = (client) => {
+    const linkedQuotes = quotes.filter((quote) =>
+      quote.clientId === client.id || quote.clientName === client.name
+    );
+    if (linkedQuotes.length > 0) {
+      window.alert('Ce client possède déjà des devis ou factures. Pour protéger son historique, sa suppression est bloquée.');
+      return;
+    }
+    if (!window.confirm(`Supprimer définitivement le client « ${client.name} » ?`)) return;
+    setClients((prev) => prev.filter((item) => item.id !== client.id));
+    if (editingClientId === client.id) handleCancelEditClient();
   };
 
   const [catalogSearch, setCatalogSearch] = useState('');
@@ -2466,25 +2506,75 @@ export default function App() {
                 const clientQuotes = quotes.filter((q) => q.clientName === cli.name || q.clientId === cli.id);
                 return (
                   <div key={cli.id} className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-                    <div className="flex justify-between items-start">
-                      <div>
-                        <h4 className="font-bold text-slate-900">{cli.name}</h4>
-                        <p className="text-xs text-slate-600">{cli.phone}</p>
-                        <p className="text-xs text-slate-500">{cli.address}</p>
-                      </div>
-                      <div className="flex flex-wrap gap-2 justify-end">
-                        <button
-                          type="button"
-                          onClick={() => handleCreateNewQuote(cli)}
-                          className="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-semibold"
-                        >
-                          + Devis
-                        </button>
-                      </div>
-                    </div>
-                    <div className="border-t border-slate-100 pt-2 text-xs text-slate-500">
-                      Historique : <strong>{clientQuotes.length}</strong> document(s)
-                    </div>
+                    {editingClientId === cli.id ? (
+                      <form onSubmit={handleSaveClient} className="space-y-3">
+                        <h4 className="font-bold text-slate-900 text-sm">Modifier le client</h4>
+                        <input
+                          type="text"
+                          value={editingClient.name}
+                          onChange={(e) => setEditingClient((prev) => ({ ...prev, name: e.target.value }))}
+                          placeholder="Nom ou entreprise"
+                          className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"
+                          required
+                        />
+                        <input
+                          type="text"
+                          value={editingClient.phone}
+                          onChange={(e) => setEditingClient((prev) => ({ ...prev, phone: e.target.value }))}
+                          placeholder="Téléphone"
+                          className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"
+                        />
+                        <input
+                          type="text"
+                          value={editingClient.address}
+                          onChange={(e) => setEditingClient((prev) => ({ ...prev, address: e.target.value }))}
+                          placeholder="Adresse / Quartier"
+                          className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"
+                        />
+                        <div className="flex gap-2">
+                          <button type="submit" className="px-3 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold">Enregistrer</button>
+                          <button type="button" onClick={handleCancelEditClient} className="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">Annuler</button>
+                        </div>
+                      </form>
+                    ) : (
+                      <>
+                        <div className="flex justify-between items-start gap-3">
+                          <div className="min-w-0">
+                            <h4 className="font-bold text-slate-900">{cli.name}</h4>
+                            <p className="text-xs text-slate-600">{cli.phone}</p>
+                            <p className="text-xs text-slate-500">{cli.address}</p>
+                          </div>
+                          <div className="flex flex-wrap gap-2 justify-end shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => handleStartEditClient(cli)}
+                              className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold"
+                            >
+                              Modifier
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteClient(cli)}
+                              disabled={clientQuotes.length > 0}
+                              title={clientQuotes.length > 0 ? "Suppression impossible : historique de devis/factures" : "Supprimer ce client"}
+                              className="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed"
+                            >
+                              Supprimer
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleCreateNewQuote(cli)}
+                              className="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-semibold"
+                            >
+                              + Devis
+                            </button>
+                          </div>
+                        </div>
+                        <div className="border-t border-slate-100 pt-2 text-xs text-slate-500">
+                          Historique : <strong>{clientQuotes.length}</strong> document(s)
+                        </div>
+                      </>
+                    )}
                   </div>
                 );
               })}

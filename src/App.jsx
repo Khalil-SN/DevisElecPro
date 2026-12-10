@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import html2pdf from 'html2pdf.js';
 import {
   Zap, Plus, Trash2, FileText, Users, Package, Building2,
   Search, Printer, Share2, Copy, CheckCircle2, Edit3,
@@ -389,8 +390,6 @@ export default function App() {
     const element = document.getElementById('quote-pdf-sheet');
     if (!element) throw new Error("Ouvrez d'abord l'aperçu du document.");
 
-    const html2pdfModule = await import('html2pdf.js');
-    const html2pdf = html2pdfModule.default || html2pdfModule;
     const safeNumber = String(quote.number || 'devis').replace(/[^a-z0-9-_]/gi, '-');
     const filename = `${safeNumber}.pdf`;
     const blob = await html2pdf()
@@ -464,7 +463,7 @@ export default function App() {
       window.location.href = url;
     } catch (error) {
       console.error('Erreur de génération du PDF :', error);
-      window.alert("Impossible de créer le PDF. Utilisez « Imprimer / Enregistrer PDF » pour l'enregistrer.");
+      window.alert(`Impossible de créer le PDF : ${error?.message || error || "erreur inconnue"}. Utilisez « Imprimer / Enregistrer PDF » en attendant.`);
     }
   };
 

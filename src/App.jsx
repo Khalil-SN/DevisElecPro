@@ -1407,7 +1407,7 @@ export default function App() {
                 </div>
 
                 <div className="sm:text-right">
-                  <span className="inline-block px-3 py-1 rounded-lg bg-slate-900 text-amber-400 font-bold text-sm uppercase tracking-wide">
+                  <span className="inline-flex min-w-[110px] items-center justify-center px-3 py-1 rounded-lg bg-slate-900 text-amber-400 font-bold text-sm uppercase tracking-wide text-center">
                     {currentQuote.type}
                   </span>
                   <p className="font-bold text-base text-slate-900 mt-1">{currentQuote.number}</p>

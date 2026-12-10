@@ -144,7 +144,7 @@ const mergeQuotesByNumber = (localQuotes = [], cloudQuotes = []) => {
   const positions = new Map();
   const keyOf = (quote) => {
     const number = String(quote?.number || '').trim().toUpperCase();
-    return number || `ID:${quote?.id || Math.random()}`;
+    return number || `ID:${quote?.id || JSON.stringify(quote)}`;
   };
   const timestampOf = (quote) => {
     const value = quote?.updatedAt || quote?.updated_at || quote?.modifiedAt || quote?.modified_at;

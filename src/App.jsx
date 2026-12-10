@@ -3,7 +3,7 @@ import html2pdf from 'html2pdf.js';
 import {
   Zap, Plus, Trash2, FileText, Users, Package, Building2,
   Search, Printer, Share2, Copy, CheckCircle2, Edit3,
-  Upload, X, ChevronRight, Home, Layers, Calculator, AlertCircle
+  Upload, X, ChevronRight, Home, Layers, Sparkles, Calculator, AlertCircle
 } from 'lucide-react';
 
 const INITIAL_CATALOG = [
@@ -913,23 +913,37 @@ export default function App() {
               </div>
             </div>
 
-            {/* Bascule Mode Libre / Assistant Pièce par Pièce */}
-            <div className="flex gap-2 bg-slate-200/70 p-1 rounded-2xl w-fit">
+            {/* Sélecteur Mode Libre / Assistant Pièce par Pièce */}
+            <div className="grid grid-cols-2 gap-0.5 sm:gap-2 rounded-[2rem] bg-[#11172d] p-2.5 shadow-lg w-full">
               <button
+                type="button"
                 onClick={() => setEditorMode('libre')}
-                className={`px-4 py-2 rounded-xl text-xs font-semibold transition ${
-                  editorMode === 'libre' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
+                aria-pressed={editorMode === 'libre'}
+                className={`min-h-[142px] sm:min-h-[176px] rounded-[1.65rem] px-2 sm:px-5 py-5 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-5 text-center transition-all duration-200 ${
+                  editorMode === 'libre'
+                    ? 'bg-[#ff9f0a] text-slate-950 shadow-sm'
+                    : 'bg-transparent text-slate-300 hover:bg-white/5'
                 }`}
               >
-                Mode Libre (Catalogue)
+                <Layers className="w-6 h-6 sm:w-7 sm:h-7 shrink-0" strokeWidth={2} />
+                <span className="text-base sm:text-2xl font-extrabold leading-tight">
+                  Mode Libre<br />(Catalogue &amp;<br className="hidden sm:block" /> Lignes)
+                </span>
               </button>
               <button
+                type="button"
                 onClick={() => setEditorMode('pieces')}
-                className={`px-4 py-2 rounded-xl text-xs font-semibold transition ${
-                  editorMode === 'pieces' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
+                aria-pressed={editorMode === 'pieces'}
+                className={`min-h-[142px] sm:min-h-[176px] rounded-[1.65rem] px-2 sm:px-5 py-5 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-5 text-center transition-all duration-200 ${
+                  editorMode === 'pieces'
+                    ? 'bg-[#ff9f0a] text-slate-950 shadow-sm'
+                    : 'bg-transparent text-slate-300 hover:bg-white/5'
                 }`}
               >
-                Assistant Pièce par Pièce
+                <Sparkles className="w-6 h-6 sm:w-7 sm:h-7 shrink-0" strokeWidth={2} />
+                <span className="text-base sm:text-2xl font-extrabold leading-tight">
+                  Assistant Pièce<br />par Pièce
+                </span>
               </button>
             </div>
 

@@ -854,9 +854,8 @@ export default function App() {
         {/* ================= TABLEAU DE BORD ================= */}
         {activeTab === 'dashboard' && (
           <div className="space-y-6">
-            <div className="flex items-center justify-between gap-2 text-[11px] text-slate-500">
+            <div className="text-[11px] text-slate-500">
               <span className={syncStatus.startsWith('Erreur') || syncStatus.startsWith('Synchronisation indisponible') ? 'text-rose-600' : 'text-emerald-700'}>● {syncStatus}</span>
-              <span className="truncate">{user.email}</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
@@ -1855,6 +1854,12 @@ export default function App() {
         {activeTab === 'profile' && (
           <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm max-w-2xl mx-auto space-y-5">
             <h3 className="font-bold text-slate-900 text-base">Informations professionnelles de l’artisan</h3>
+            {user?.email && (
+              <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Compte connecté</p>
+                <p className="mt-1 text-sm font-medium text-slate-800 break-all">{user.email}</p>
+              </div>
+            )}
 
             <div className="flex items-center gap-4">
               {profile.logo ? (

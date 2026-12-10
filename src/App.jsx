@@ -397,7 +397,6 @@ export default function App() {
     if (digits.length >= 10 && digits.length <= 15) return digits;
     return '';
   };
-
   // Génère un vrai PDF à partir de la feuille A4 affichée.
   const createQuotePdf = async (quote) => {
     const element = document.getElementById('quote-pdf-sheet');
@@ -797,8 +796,7 @@ export default function App() {
                   className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition ${
                     activeTab === tab.id
                       ? 'bg-amber-500 text-slate-950 font-semibold'
-                      : 'text-slate-300 hover:bg-slate-800 hover:text-white'
-                  }`}
+                      : 'text-slate-300 hover:bg-slate-800 hover:text-white'                  }`}
                 >
                   <Icon className="w-4 h-4" />
                   {tab.label}
@@ -815,7 +813,6 @@ export default function App() {
             <span>Nouveau devis</span>
           </button>
           <div className="flex items-center gap-2">
-            <span className="hidden lg:block text-[10px] text-slate-300 max-w-32 truncate">{user.email}</span>
             <button onClick={() => supabase.auth.signOut()} className="text-xs px-2.5 py-2 rounded-lg border border-slate-600 text-slate-200 hover:bg-slate-800">Déconnexion</button>
           </div>
         </div>
@@ -849,10 +846,6 @@ export default function App() {
       </nav>
 
       <main className="max-w-6xl mx-auto px-4 py-6">
-        <div className="mb-3 flex items-center justify-between gap-2 text-[11px] text-slate-500">
-          <span className={syncStatus.startsWith('Erreur') || syncStatus.startsWith('Synchronisation indisponible') ? 'text-rose-600' : 'text-emerald-700'}>● {syncStatus}</span>
-          <span className="truncate">{user.email}</span>
-        </div>
         {storageWarning && (
           <div role="alert" className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
             <strong>Attention : </strong>{storageWarning}
@@ -861,6 +854,10 @@ export default function App() {
         {/* ================= TABLEAU DE BORD ================= */}
         {activeTab === 'dashboard' && (
           <div className="space-y-6">
+            <div className="flex items-center justify-between gap-2 text-[11px] text-slate-500">
+              <span className={syncStatus.startsWith('Erreur') || syncStatus.startsWith('Synchronisation indisponible') ? 'text-rose-600' : 'text-emerald-700'}>● {syncStatus}</span>
+              <span className="truncate">{user.email}</span>
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
                 <p className="text-xs font-medium text-slate-500 uppercase">Devis en cours</p>
@@ -1197,7 +1194,6 @@ export default function App() {
                     </div>
                   ))}
                 </div>
-
                 <button
                   onClick={applyRoomEstimation}
                   className="w-full sm:w-auto px-4 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-xs shadow"
@@ -1598,7 +1594,6 @@ export default function App() {
                 <p className="text-xs text-slate-600">{currentQuote.siteAddress}</p>
                 <p className="text-xs text-slate-600">Tél : {currentQuote.clientPhone}</p>
               </div>
-
               {/* Tableau des fournitures */}
               {currentQuote.showUnitPrices ? (
                 <table className="w-full text-left border-collapse text-xs">

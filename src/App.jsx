@@ -740,9 +740,8 @@ export default function App() {
             useCORS: true,
             backgroundColor: '#ffffff',
             logging: false,
-            // Sur iOS, html2canvas utilise sinon la largeur du petit écran :
-            // les media queries sm:* restent désactivées malgré la feuille élargie.
-            ...(isIOS ? { windowWidth: 896, windowHeight: Math.max(window.innerHeight, element.scrollHeight) } : {})
+            // Conserver le viewport réel sur iOS : windowWidth/windowHeight
+            // provoquait une capture décalée de la feuille PDF.
           },
           jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
           pagebreak: { mode: ['css', 'legacy'], avoid: ['tr'] }

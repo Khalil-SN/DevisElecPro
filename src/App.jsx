@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import html2pdf from 'html2pdf.js';
+import { supabase } from './lib/supabase.js';
 import {
   Zap, Plus, Trash2, FileText, Users, Package, Building2,
   Search, Printer, Share2, Copy, CheckCircle2, Edit3,
@@ -150,6 +151,88 @@ const nextDocumentNumber = (documents, prefix, date = getLocalDate()) => {
 export default function App() {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [storageWarning, setStorageWarning] = useState('');
+  const [user, setUser] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [dataReady, setDataReady] = useState(false);
+  const [syncStatus, setSyncStatus] = useState('Connexion à Supabase…');
+  const [authMode, setAuthMode] = useState('login');
+  const [authEmail, setAuthEmail] = useState('');
+  const [authPassword, setAuthPassword] = useState('');
+  const [authMessage, setAuthMessage] = useState('');
+  const [authBusy, setAuthBusy] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (!alive) return;
+      if (error) setSyncStatus(error.message);
+      setUser(data?.session?.user || null);
+      setAuthLoading(false);
+    });
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user || null);
+      if (!session?.user) setDataReady(false);
+    });
+    return () => {
+      alive = false;
+      listener.subscription.unsubscribe();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!user) {
+      setDataReady(false);
+      return;
+    }
+    let cancelled = false;
+    setDataReady(false);
+    setSyncStatus('Chargement de vos données…');
+    (async () => {
+      const { data, error } = await supabase
+        .from('user_data')
+        .select('data')
+        .eq('user_id', user.id)
+        .maybeSingle();
+      if (cancelled) return;
+      if (error) {
+        setSyncStatus('Synchronisation indisponible : ' + error.message);
+        setDataReady(true);
+        return;
+      }
+      if (data?.data) {
+        const saved = data.data;
+        if (saved.profile && typeof saved.profile === 'object') setProfile({ ...DEFAULT_PROFILE, ...saved.profile });
+        if (Array.isArray(saved.catalog)) {
+          const priceMap = new Map(saved.catalog.map((item) => [item.id, item.unitPrice]));
+          const customItems = saved.catalog.filter((item) => !INITIAL_CATALOG.some((base) => base.id === item.id));
+          setCatalog([...INITIAL_CATALOG.map((item) => ({ ...item, unitPrice: priceMap.has(item.id) ? priceMap.get(item.id) : item.unitPrice })), ...customItems]);
+        }
+        if (Array.isArray(saved.clients)) setClients(saved.clients);
+        if (Array.isArray(saved.quotes)) setQuotes(saved.quotes);
+        setCurrentQuoteId(null);
+        setSyncStatus('Données chargées depuis votre compte');
+      } else {
+        setSyncStatus('Première connexion : transfert des données de cet appareil…');
+      }
+      setDataReady(true);
+    })();
+    return () => { cancelled = true; };
+  }, [user?.id]);
+
+  useEffect(() => {
+    if (!user || !dataReady) return undefined;
+    const payload = { profile, catalog, clients, quotes };
+    const timer = setTimeout(async () => {
+      setSyncStatus('Synchronisation…');
+      const { error } = await supabase.from('user_data').upsert({
+        user_id: user.id,
+        data: payload,
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'user_id' });
+      setSyncStatus(error ? 'Erreur de synchronisation : ' + error.message : 'Synchronisé');
+    }, 700);
+    return () => clearTimeout(timer);
+  }, [user?.id, dataReady, profile, catalog, clients, quotes]);
 
   // Profil artisan
   const [profile, setProfile] = useState(() => {
@@ -599,6 +682,60 @@ export default function App() {
 
   const totals = calculateTotals(currentQuote);
 
+  const handleAuthSubmit = async (event) => {
+    event.preventDefault();
+    setAuthBusy(true);
+    setAuthMessage('');
+    try {
+      if (authMode === 'signup') {
+        const { data, error } = await supabase.auth.signUp({ email: authEmail.trim(), password: authPassword });
+        if (error) throw error;
+        setAuthMessage(data.session
+          ? 'Compte créé. Chargement de votre espace…'
+          : 'Compte créé. Vérifiez votre boîte mail pour confirmer votre adresse, puis connectez-vous.');
+        if (!data.session) setAuthMode('login');
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({ email: authEmail.trim(), password: authPassword });
+        if (error) throw error;
+      }
+    } catch (error) {
+      setAuthMessage(error.message || 'Impossible de se connecter.');
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  if (authLoading) {
+    return <div className="min-h-screen flex items-center justify-center bg-slate-900 text-white">Connexion sécurisée à Devis Élec Pro…</div>;
+  }
+
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4">
+        <div className="w-full max-w-md bg-white rounded-3xl p-7 shadow-2xl">
+          <div className="flex items-center gap-3 mb-6">
+            <div className="w-12 h-12 rounded-2xl bg-amber-500 flex items-center justify-center text-slate-900"><Zap className="w-7 h-7 fill-current" /></div>
+            <div><h1 className="font-extrabold text-xl text-slate-900">Devis Élec Pro</h1><p className="text-xs text-slate-500">Votre espace professionnel sécurisé</p></div>
+          </div>
+          <h2 className="text-lg font-bold text-slate-900 mb-1">{authMode === 'signup' ? 'Créer un compte' : 'Connexion'}</h2>
+          <p className="text-sm text-slate-500 mb-5">Vos devis, clients et tarifs vous suivent sur tous vos appareils.</p>
+          <form onSubmit={handleAuthSubmit} className="space-y-3">
+            <div><label className="block text-xs font-semibold text-slate-700 mb-1">Adresse e-mail</label><input type="email" autoComplete="email" required value={authEmail} onChange={(e) => setAuthEmail(e.target.value)} className="w-full px-3 py-3 rounded-xl border border-slate-200 text-sm" placeholder="vous@exemple.com" /></div>
+            <div><label className="block text-xs font-semibold text-slate-700 mb-1">Mot de passe</label><input type="password" autoComplete={authMode === 'signup' ? 'new-password' : 'current-password'} minLength={6} required value={authPassword} onChange={(e) => setAuthPassword(e.target.value)} className="w-full px-3 py-3 rounded-xl border border-slate-200 text-sm" placeholder="6 caractères minimum" /></div>
+            {authMessage && <p role="status" className="text-sm text-rose-700 bg-rose-50 rounded-xl p-3">{authMessage}</p>}
+            <button disabled={authBusy} type="submit" className="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-slate-950 font-bold">{authBusy ? 'Veuillez patienter…' : authMode === 'signup' ? 'Créer mon compte' : 'Se connecter'}</button>
+          </form>
+          <button type="button" onClick={() => { setAuthMode(authMode === 'signup' ? 'login' : 'signup'); setAuthMessage(''); }} className="w-full mt-4 text-sm font-semibold text-slate-700 underline">{authMode === 'signup' ? 'Déjà un compte ? Se connecter' : 'Pas encore de compte ? Créer un compte'}</button>
+          <p className="text-[11px] text-slate-400 text-center mt-6">Chaque compte dispose de données privées et séparées.</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!dataReady) {
+    return <div className="min-h-screen flex flex-col items-center justify-center gap-2 bg-slate-50 text-slate-700"><div className="font-bold">Préparation de votre espace…</div><div className="text-xs text-slate-500">Chargement de vos devis et clients</div></div>;
+  }
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 pb-20 md:pb-8">
       {/* Barre supérieure */}
@@ -648,6 +785,10 @@ export default function App() {
             <Plus className="w-4 h-4" />
             <span>Nouveau devis</span>
           </button>
+          <div className="flex items-center gap-2">
+            <span className="hidden lg:block text-[10px] text-slate-300 max-w-32 truncate">{user.email}</span>
+            <button onClick={() => supabase.auth.signOut()} className="text-xs px-2.5 py-2 rounded-lg border border-slate-600 text-slate-200 hover:bg-slate-800">Déconnexion</button>
+          </div>
         </div>
       </header>
 
@@ -679,6 +820,10 @@ export default function App() {
       </nav>
 
       <main className="max-w-6xl mx-auto px-4 py-6">
+        <div className="mb-3 flex items-center justify-between gap-2 text-[11px] text-slate-500">
+          <span className={syncStatus.startsWith('Erreur') || syncStatus.startsWith('Synchronisation indisponible') ? 'text-rose-600' : 'text-emerald-700'}>● {syncStatus}</span>
+          <span className="truncate">{user.email}</span>
+        </div>
         {storageWarning && (
           <div role="alert" className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
             <strong>Attention : </strong>{storageWarning}

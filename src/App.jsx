@@ -430,7 +430,10 @@ export default function App() {
     try {
       const pdfFile = await createQuotePdf(quote);
 
-      if (navigator.share && navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+      // Sur iOS/PWA, canShare({ files }) peut retourner false alors que
+      // navigator.share accepte effectivement le fichier. On tente donc directement
+      // le partage natif du PDF, puis on bascule en téléchargement en cas d'échec.
+      if (typeof navigator.share === 'function') {
         try {
           await navigator.share({
             files: [pdfFile],
@@ -440,8 +443,7 @@ export default function App() {
           return;
         } catch (shareError) {
           if (shareError?.name === 'AbortError') return;
-          // Si le partage natif est refusé par le navigateur, on passe au téléchargement.
-          console.warn('Partage natif indisponible, téléchargement du PDF :', shareError);
+          console.warn('Partage natif du PDF indisponible, téléchargement de secours :', shareError);
         }
       }
 

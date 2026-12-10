@@ -1346,12 +1346,11 @@ export default function App() {
 
           <nav className="hidden md:flex items-center gap-1">
             {[
-              { id: 'dashboard', label: 'Tableau de bord', icon: FileText },
-              { id: 'editor', label: 'Éditeur Devis', icon: Edit3 },
-              { id: 'preview', label: 'Aperçu PDF', icon: Printer },
+              { id: 'dashboard', label: 'Accueil', icon: FileText },
+              { id: 'editor', label: 'Devis', icon: Edit3 },
               { id: 'catalog', label: 'Catalogue', icon: Package },
               { id: 'clients', label: 'Clients', icon: Users },
-              { id: 'profile', label: 'Mon Entreprise', icon: Building2 }
+              { id: 'profile', label: 'Profil', icon: Building2 }
             ].map((tab) => {
               const Icon = tab.icon;
               return (
@@ -1386,9 +1385,8 @@ export default function App() {
       {/* Navigation mobile inférieure */}
       <nav className="no-print md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 flex justify-around py-1.5 px-1 shadow-lg">
         {[
-          { id: 'dashboard', label: 'Devis', icon: FileText },
-          { id: 'editor', label: 'Éditeur', icon: Edit3 },
-          { id: 'preview', label: 'PDF', icon: Printer },
+          { id: 'dashboard', label: 'Accueil', icon: FileText },
+          { id: 'editor', label: 'Devis', icon: Edit3 },
           { id: 'catalog', label: 'Catalogue', icon: Package },
           { id: 'clients', label: 'Clients', icon: Users },
           { id: 'profile', label: 'Profil', icon: Building2 }

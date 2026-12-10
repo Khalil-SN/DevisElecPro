@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import html2pdf from 'html2pdf.js';
 import { supabase } from './lib/supabase.js';
 import {
@@ -156,6 +156,9 @@ export default function App() {
   const [dataReady, setDataReady] = useState(false);
   const [syncEnabled, setSyncEnabled] = useState(false);
   const [syncStatus, setSyncStatus] = useState('Connexion à Supabase…');
+  const [syncUpdatedAt, setSyncUpdatedAt] = useState(null);
+  const [syncConflict, setSyncConflict] = useState(false);
+  const syncBusyRef = useRef(false);
   const [authMode, setAuthMode] = useState('login');
   const [authEmail, setAuthEmail] = useState('');
   const [authPassword, setAuthPassword] = useState('');
@@ -660,7 +663,7 @@ export default function App() {
     (async () => {
       const { data, error } = await supabase
         .from('user_data')
-        .select('data')
+        .select('data, updated_at')
         .eq('user_id', user.id)
         .maybeSingle();
       if (cancelled) return;
@@ -670,6 +673,17 @@ export default function App() {
         return;
       }
       if (data?.data) {
+        setSyncUpdatedAt(data.updated_at || null);
+        const localSnapshot = {
+          profile: JSON.parse(localStorage.getItem('dep_profile_v2') || 'null'),
+          catalog: JSON.parse(localStorage.getItem('dep_catalog_v2') || 'null'),
+          clients: JSON.parse(localStorage.getItem('dep_clients_v2') || 'null'),
+          quotes: JSON.parse(localStorage.getItem('dep_quotes_v2') || 'null')
+        };
+        // Keep a recovery copy before cloud data replaces this device's local cache.
+        if (Object.values(localSnapshot).some((value) => value && (!Array.isArray(value) || value.length > 0))) {
+          localStorage.setItem(`dep_cloud_recovery_${user.id}`, JSON.stringify({ savedAt: new Date().toISOString(), data: localSnapshot }));
+        }
         const saved = data.data;
         if (saved.profile && typeof saved.profile === 'object') setProfile({ ...DEFAULT_PROFILE, ...saved.profile });
         if (Array.isArray(saved.catalog)) {
@@ -682,6 +696,7 @@ export default function App() {
         setCurrentQuoteId(null);
         setSyncStatus('Données chargées depuis votre compte');
       } else {
+        setSyncUpdatedAt(null);
         const previousLocalOwner = localStorage.getItem('dep_supabase_migrated_v1');
         if (previousLocalOwner && previousLocalOwner !== user.id) {
           setProfile(DEFAULT_PROFILE);
@@ -702,19 +717,56 @@ export default function App() {
   }, [user?.id]);
 
   useEffect(() => {
-    if (!user || !dataReady || !syncEnabled) return undefined;
+    if (!user || !dataReady || !syncEnabled || syncConflict) return undefined;
     const payload = { profile, catalog, clients, quotes };
     const timer = setTimeout(async () => {
+      if (syncBusyRef.current) return;
+      syncBusyRef.current = true;
       setSyncStatus('Synchronisation…');
-      const { error } = await supabase.from('user_data').upsert({
-        user_id: user.id,
-        data: payload,
-        updated_at: new Date().toISOString()
-      }, { onConflict: 'user_id' });
-      setSyncStatus(error ? 'Erreur de synchronisation : ' + error.message : 'Synchronisé');
+      const nextUpdatedAt = new Date().toISOString();
+      try {
+        if (syncUpdatedAt) {
+          // Compare-and-swap: update only the exact cloud version this device loaded.
+          const { data: updated, error } = await supabase
+            .from('user_data')
+            .update({ data: payload, updated_at: nextUpdatedAt })
+            .eq('user_id', user.id)
+            .eq('updated_at', syncUpdatedAt)
+            .select('updated_at')
+            .maybeSingle();
+          if (error) throw error;
+          if (!updated) {
+            setSyncConflict(true);
+            setSyncStatus('Conflit détecté : le cloud a changé sur un autre appareil. Vos données locales sont conservées ; aucune écriture n’a été faite.');
+            return;
+          }
+          setSyncUpdatedAt(updated.updated_at);
+          setSyncStatus('Synchronisé');
+        } else {
+          const { data: inserted, error } = await supabase
+            .from('user_data')
+            .insert({ user_id: user.id, data: payload, updated_at: nextUpdatedAt })
+            .select('updated_at')
+            .maybeSingle();
+          if (error) {
+            if (error.code === '23505') {
+              setSyncConflict(true);
+              setSyncStatus('Conflit détecté : un autre appareil a initialisé le cloud. Vos données locales sont conservées.');
+              return;
+            }
+            throw error;
+          }
+          setSyncUpdatedAt(inserted?.updated_at || nextUpdatedAt);
+          setSyncStatus('Synchronisé');
+        }
+      } catch (error) {
+        setSyncStatus('Erreur de synchronisation : ' + (error.message || 'erreur inconnue'));
+      } finally {
+        syncBusyRef.current = false;
+      }
     }, 700);
     return () => clearTimeout(timer);
-  }, [user?.id, dataReady, syncEnabled, profile, catalog, clients, quotes]);
+  }, [user?.id, dataReady, syncEnabled, syncConflict, syncUpdatedAt, profile, catalog, clients, quotes]);
 
   const categories = [
     '1. Tableau & Protection',

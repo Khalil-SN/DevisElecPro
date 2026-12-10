@@ -265,6 +265,9 @@ export default function App() {
   const [currentQuoteId, setCurrentQuoteId] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('Tous');
+  const [paymentAmount, setPaymentAmount] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState('Espèces');
+  const [paymentNote, setPaymentNote] = useState('');
 
   // Sauvegarde automatique locale
   useEffect(() => {
@@ -304,6 +307,41 @@ export default function App() {
     const grandTotal = subtotal + tvaAmount;
     const depositAmount = Math.round((grandTotal * (quote.depositPercent || 0)) / 100);
     return { matTotal, laborTotal, subtotal, tvaAmount, grandTotal, depositAmount };
+  };
+
+  const getPaymentSummary = (quote) => {
+    const total = calculateTotals(quote).grandTotal;
+    const payments = Array.isArray(quote?.payments) ? quote.payments : [];
+    const paid = payments.reduce((sum, payment) => sum + Math.max(0, Number(payment.amount) || 0), 0);
+    return { total, paid, remaining: Math.max(0, total - paid), payments };
+  };
+
+  const handleAddPayment = () => {
+    if (!currentQuote || currentQuote.type !== 'Facture') return;
+    const summary = getPaymentSummary(currentQuote);
+    const amount = Math.round(Number(paymentAmount));
+    if (!Number.isFinite(amount) || amount <= 0) {
+      window.alert('Saisissez un montant supérieur à zéro.');
+      return;
+    }
+    if (amount > summary.remaining) {
+      window.alert('Le montant dépasse le solde restant de ' + formatFCFA(summary.remaining) + '.');
+      return;
+    }
+    const payments = [...summary.payments, {
+      id: 'pay-' + Date.now(),
+      amount,
+      date: getLocalDate(),
+      method: paymentMethod,
+      note: paymentNote.trim()
+    }];
+    const nextPaid = summary.paid + amount;
+    updateCurrentQuote({
+      payments,
+      status: nextPaid >= summary.total ? 'Payée' : 'Partiellement payée'
+    });
+    setPaymentAmount('');
+    setPaymentNote('');
   };
 
   const updateCurrentQuote = (updater) => {
@@ -1034,7 +1072,7 @@ export default function App() {
             <div className="text-[11px] text-slate-500">
               <span className={syncStatus.startsWith('Erreur') || syncStatus.startsWith('Conflit') || syncStatus.startsWith('Synchronisation indisponible') ? 'text-rose-600' : 'text-emerald-700'}>● {syncStatus}</span>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
                 <p className="text-xs font-medium text-slate-500 uppercase">Devis en cours</p>
                 <p className="text-2xl font-bold text-slate-900 mt-1">
@@ -1044,7 +1082,13 @@ export default function App() {
               <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
                 <p className="text-xs font-medium text-slate-500 uppercase">Acceptés / Facturés</p>
                 <p className="text-2xl font-bold text-emerald-600 mt-1">
-                  {quotes.filter((q) => ['Accepté', 'Facturé'].includes(q.status)).length}
+                  {quotes.filter((q) => ['Accepté', 'Facturé', 'Partiellement payée', 'Payée'].includes(q.status)).length}
+                </p>
+              </div>
+              <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                <p className="text-xs font-medium text-slate-500 uppercase">Reste à encaisser</p>
+                <p className="text-xl font-bold text-rose-600 mt-1">
+                  {formatFCFA(quotes.filter((q) => q.type === 'Facture').reduce((sum, q) => sum + getPaymentSummary(q).remaining, 0))}
                 </p>
               </div>
               <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
@@ -1066,7 +1110,7 @@ export default function App() {
                 />
               </div>
               <div className="flex gap-1.5 overflow-x-auto pb-1 sm:pb-0">
-                {['Tous', 'Brouillon', 'Envoyé', 'Accepté', 'Refusé', 'Facturé'].map((st) => (
+                {['Tous', 'Brouillon', 'Envoyé', 'Accepté', 'Refusé', 'Facturé', 'Partiellement payée', 'Payée'].map((st) => (
                   <button
                     key={st}
                     onClick={() => setStatusFilter(st)}
@@ -1696,6 +1740,37 @@ export default function App() {
                 </div>
               </div>
             </div>
+
+            {currentQuote.type === 'Facture' && (() => {
+              const paymentSummary = getPaymentSummary(currentQuote);
+              return (
+                <section className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 className="font-bold text-slate-900 text-sm">Suivi des règlements</h3>
+                      <p className="text-xs text-slate-500 mt-1">Enregistrez chaque paiement reçu pour cette facture.</p>
+                    </div>
+                    <span className={`text-xs font-bold px-3 py-1.5 rounded-full ${paymentSummary.remaining === 0 ? 'bg-emerald-100 text-emerald-800' : paymentSummary.paid > 0 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800'}`}>
+                      {paymentSummary.remaining === 0 ? 'Réglée' : paymentSummary.paid > 0 ? 'Paiement partiel' : 'En attente'}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div className="rounded-xl bg-slate-50 p-3"><p className="text-[11px] text-slate-500">Montant facture</p><p className="font-bold text-slate-900">{formatFCFA(paymentSummary.total)}</p></div>
+                    <div className="rounded-xl bg-emerald-50 p-3"><p className="text-[11px] text-emerald-700">Déjà encaissé</p><p className="font-bold text-emerald-800">{formatFCFA(paymentSummary.paid)}</p></div>
+                    <div className="rounded-xl bg-rose-50 p-3"><p className="text-[11px] text-rose-700">Reste à payer</p><p className="font-bold text-rose-800">{formatFCFA(paymentSummary.remaining)}</p></div>
+                  </div>
+                  {paymentSummary.remaining > 0 && (
+                    <div className="grid grid-cols-1 sm:grid-cols-4 gap-2 items-end">
+                      <div><label className="block text-xs font-semibold text-slate-600 mb-1">Montant reçu (FCFA)</label><input type="number" min="1" max={paymentSummary.remaining} value={paymentAmount} onChange={(e) => setPaymentAmount(e.target.value)} placeholder="Ex. 50000" className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+                      <div><label className="block text-xs font-semibold text-slate-600 mb-1">Mode de paiement</label><select value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)} className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">{['Espèces', 'Wave', 'Orange Money', 'Virement', 'Chèque', 'Autre'].map((method) => <option key={method} value={method}>{method}</option>)}</select></div>
+                      <div><label className="block text-xs font-semibold text-slate-600 mb-1">Note (facultatif)</label><input type="text" value={paymentNote} onChange={(e) => setPaymentNote(e.target.value)} placeholder="Référence / remarque" className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+                      <button type="button" onClick={handleAddPayment} className="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-500">Enregistrer le paiement</button>
+                    </div>
+                  )}
+                  {paymentSummary.payments.length > 0 && <div className="space-y-2"><h4 className="text-xs font-bold text-slate-700">Historique des paiements</h4>{paymentSummary.payments.map((payment) => <div key={payment.id} className="flex flex-wrap justify-between gap-2 border-t border-slate-100 pt-2 text-xs"><span className="text-slate-600">{payment.date} · {payment.method}{payment.note ? ` · ${payment.note}` : ''}</span><strong className="text-emerald-700">{formatFCFA(payment.amount)}</strong></div>)}</div>}
+                </section>
+              );
+            })()}
           </div>
         )}
 

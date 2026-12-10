@@ -1407,7 +1407,7 @@ export default function App() {
                 </div>
 
                 <div className="sm:text-right">
-                  <span className="relative inline-block isolate px-3 py-1 text-center before:content-[''] before:absolute before:top-[10%] before:bottom-0 before:left-0 before:right-0 before:rounded-lg before:bg-slate-900">
+                  <span className="relative inline-block isolate px-3 py-1 text-center before:content-[''] before:absolute before:top-[20%] before:bottom-0 before:left-0 before:right-0 before:rounded-lg before:bg-slate-900">
                     <span className="relative z-10 text-amber-400 font-bold text-sm uppercase tracking-wide">
                       {currentQuote.type}
                     </span>

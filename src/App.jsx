@@ -221,6 +221,7 @@ export default function App() {
   const [syncConflict, setSyncConflict] = useState(false);
   const [conflictResolving, setConflictResolving] = useState(false);
   const [syncRetryTick, setSyncRetryTick] = useState(0);
+  const [pullRefreshing, setPullRefreshing] = useState(false);
   const syncUpdatedAtRef = useRef(null);
   const syncBusyRef = useRef(false);
   const syncedPayloadSignatureRef = useRef(null);
@@ -1169,9 +1170,46 @@ export default function App() {
       if (document.visibilityState === 'visible') refreshCloud();
     };
     const onOnline = () => refreshCloud();
+
+    // Pull-to-refresh mobile : un glissement vers le bas depuis le haut de page
+    // relit le cloud sans recharger l'application ni toucher aux données locales.
+    let touchStartY = null;
+    let pullTriggered = false;
+    const previousOverscrollBehavior = document.documentElement.style.overscrollBehaviorY;
+    document.documentElement.style.overscrollBehaviorY = 'contain';
+
+    const onTouchStart = (event) => {
+      if (event.touches?.length !== 1 || window.scrollY > 0) {
+        touchStartY = null;
+        pullTriggered = false;
+        return;
+      }
+      touchStartY = event.touches[0].clientY;
+      pullTriggered = false;
+    };
+    const onTouchMove = (event) => {
+      if (touchStartY === null || event.touches?.length !== 1 || window.scrollY > 0) return;
+      const distance = event.touches[0].clientY - touchStartY;
+      if (distance > 85) pullTriggered = true;
+      if (distance < 10) pullTriggered = false;
+    };
+    const onTouchEnd = () => {
+      const shouldRefresh = pullTriggered && touchStartY !== null;
+      touchStartY = null;
+      pullTriggered = false;
+      if (!shouldRefresh || document.visibilityState === 'hidden') return;
+      setPullRefreshing(true);
+      refreshCloud().finally(() => {
+        if (active) setPullRefreshing(false);
+      });
+    };
+
     document.addEventListener('visibilitychange', onVisible);
     window.addEventListener('pageshow', onVisible);
     window.addEventListener('online', onOnline);
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchmove', onTouchMove, { passive: true });
+    window.addEventListener('touchend', onTouchEnd, { passive: true });
 
     const channel = supabase
       .channel('devis-elec-pro-user-data-' + user.id)
@@ -1188,6 +1226,10 @@ export default function App() {
       document.removeEventListener('visibilitychange', onVisible);
       window.removeEventListener('pageshow', onVisible);
       window.removeEventListener('online', onOnline);
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchmove', onTouchMove);
+      window.removeEventListener('touchend', onTouchEnd);
+      document.documentElement.style.overscrollBehaviorY = previousOverscrollBehavior;
       supabase.removeChannel(channel);
     };
   }, [user?.id, dataReady, syncEnabled]);
@@ -1364,6 +1406,12 @@ export default function App() {
       </nav>
 
       <main className="max-w-6xl mx-auto px-4 py-6">
+        {pullRefreshing && (
+          <div role="status" aria-live="polite" className="mb-3 flex items-center justify-center gap-2 text-xs font-medium text-slate-500">
+            <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-amber-500 border-t-transparent" />
+            Actualisation des données…
+          </div>
+        )}
         {storageWarning && (
           <div role="alert" className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
             <strong>Attention : </strong>{storageWarning}

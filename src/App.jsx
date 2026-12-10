@@ -375,7 +375,7 @@ export default function App() {
 
   // Normalise les numéros sénégalais et internationaux pour wa.me
   const normalizeWhatsAppPhone = (value) => {
-    let digits = String(value || '').replace(/\\D/g, '');
+    let digits = String(value || '').replace(/\D/g, '');
     if (digits.startsWith('00')) digits = digits.slice(2);
     if (digits.length === 9) digits = '221' + digits;
     if (digits.startsWith('221') && digits.length === 12) return digits;

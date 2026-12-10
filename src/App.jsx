@@ -223,6 +223,8 @@ export default function App() {
   const [syncRetryTick, setSyncRetryTick] = useState(0);
   const syncUpdatedAtRef = useRef(null);
   const syncBusyRef = useRef(false);
+  const syncedPayloadSignatureRef = useRef(null);
+  const currentPayloadRef = useRef(null);
   const [authMode, setAuthMode] = useState('login');
   const [authEmail, setAuthEmail] = useState('');
   const [authPassword, setAuthPassword] = useState('');
@@ -990,6 +992,13 @@ export default function App() {
           try { localStorage.setItem(`dep_cloud_recovery_${user.id}`, JSON.stringify({ savedAt: new Date().toISOString(), data: localSnapshot })); } catch { setStorageWarning('La copie de récupération locale n’a pas pu être enregistrée : espace de stockage insuffisant.'); }
         }
         const saved = data.data || {};
+        syncedPayloadSignatureRef.current = JSON.stringify({
+          profile: saved.profile || DEFAULT_PROFILE,
+          catalog: Array.isArray(saved.catalog) ? saved.catalog : INITIAL_CATALOG,
+          clients: Array.isArray(saved.clients) ? saved.clients : [],
+          quotes: Array.isArray(saved.quotes) ? saved.quotes : [],
+          deletedQuoteIds: Array.isArray(saved.deletedQuoteIds) ? saved.deletedQuoteIds : []
+        });
         if (saved.profile && typeof saved.profile === 'object') setProfile({ ...DEFAULT_PROFILE, ...saved.profile });
         if (Array.isArray(saved.catalog)) {
           const priceMap = new Map(saved.catalog.map((item) => [item.id, item.unitPrice]));
@@ -1014,6 +1023,7 @@ export default function App() {
           : 'Données chargées depuis votre compte');
       } else {
         syncUpdatedAtRef.current = null;
+        syncedPayloadSignatureRef.current = null;
         const previousLocalOwner = localStorage.getItem('dep_supabase_migrated_v1');
         if (previousLocalOwner && previousLocalOwner !== user.id) {
           setProfile(DEFAULT_PROFILE);
@@ -1037,6 +1047,9 @@ export default function App() {
   useEffect(() => {
     if (!user || !dataReady || !syncEnabled || syncConflict) return undefined;
     const payload = { profile, catalog, clients, quotes, deletedQuoteIds };
+    const payloadSignature = JSON.stringify(payload);
+    currentPayloadRef.current = payload;
+    if (syncedPayloadSignatureRef.current === payloadSignature) return undefined;
     const timer = setTimeout(async () => {
       if (syncBusyRef.current) {
         setTimeout(() => setSyncRetryTick((tick) => tick + 1), 250);
@@ -1062,6 +1075,7 @@ export default function App() {
             return;
           }
           syncUpdatedAtRef.current = updated.updated_at;
+          syncedPayloadSignatureRef.current = payloadSignature;
           setSyncStatus('Synchronisé');
         } else {
           const { data: inserted, error } = await supabase
@@ -1078,6 +1092,7 @@ export default function App() {
             throw error;
           }
           syncUpdatedAtRef.current = inserted?.updated_at || nextUpdatedAt;
+          syncedPayloadSignatureRef.current = payloadSignature;
           setSyncStatus('Synchronisé');
         }
       } catch (error) {
@@ -1088,6 +1103,94 @@ export default function App() {
     }, 700);
     return () => clearTimeout(timer);
   }, [user?.id, dataReady, syncEnabled, syncConflict, syncRetryTick, profile, catalog, clients, quotes, deletedQuoteIds]);
+
+
+  // Actualise le cloud au retour au premier plan et lors du retour du réseau.
+  // Une version locale modifiée n'est jamais remplacée silencieusement.
+  useEffect(() => {
+    if (!user?.id || !dataReady || !syncEnabled) return undefined;
+    let active = true;
+    let refreshBusy = false;
+
+    const refreshCloud = async () => {
+      if (!active || refreshBusy || syncBusyRef.current || document.visibilityState === 'hidden') return;
+      refreshBusy = true;
+      try {
+        const { data, error } = await supabase
+          .from('user_data')
+          .select('data, updated_at')
+          .eq('user_id', user.id)
+          .maybeSingle();
+        if (!active) return;
+        if (error) throw error;
+        if (!data) return;
+
+        const remoteUpdatedAt = data.updated_at || null;
+        if (remoteUpdatedAt === syncUpdatedAtRef.current) return;
+
+        const currentPayload = currentPayloadRef.current || { profile, catalog, clients, quotes, deletedQuoteIds };
+        const currentSignature = JSON.stringify(currentPayload);
+        const localIsClean = syncedPayloadSignatureRef.current !== null
+          && currentSignature === syncedPayloadSignatureRef.current;
+
+        if (!localIsClean) {
+          setSyncConflict(true);
+          setSyncStatus('Conflit détecté : une autre version existe dans le cloud. Vos données locales sont conservées ; aucune écriture automatique n’a été faite.');
+          return;
+        }
+
+        const saved = data.data || {};
+        const remotePayload = {
+          profile: saved.profile && typeof saved.profile === 'object' ? { ...DEFAULT_PROFILE, ...saved.profile } : DEFAULT_PROFILE,
+          catalog: Array.isArray(saved.catalog) ? saved.catalog : INITIAL_CATALOG,
+          clients: Array.isArray(saved.clients) ? saved.clients : [],
+          deletedQuoteIds: Array.isArray(saved.deletedQuoteIds) ? [...new Set(saved.deletedQuoteIds.map(String))] : [],
+          quotes: Array.isArray(saved.quotes) ? saved.quotes : []
+        };
+        const safeQuotes = mergeQuotesById([], remotePayload.quotes, remotePayload.deletedQuoteIds);
+        remotePayload.quotes = safeQuotes;
+        syncUpdatedAtRef.current = remoteUpdatedAt;
+        syncedPayloadSignatureRef.current = JSON.stringify(remotePayload);
+        currentPayloadRef.current = remotePayload;
+        setProfile(remotePayload.profile);
+        setCatalog(remotePayload.catalog);
+        setClients(remotePayload.clients);
+        setDeletedQuoteIds(remotePayload.deletedQuoteIds);
+        setQuotes(remotePayload.quotes);
+        setSyncStatus('Données actualisées depuis le cloud');
+      } catch (error) {
+        if (active) setSyncStatus('Actualisation impossible : ' + (error.message || 'erreur inconnue'));
+      } finally {
+        refreshBusy = false;
+      }
+    };
+
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') refreshCloud();
+    };
+    const onOnline = () => refreshCloud();
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('pageshow', onVisible);
+    window.addEventListener('online', onOnline);
+
+    const channel = supabase
+      .channel('devis-elec-pro-user-data-' + user.id)
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'user_data',
+        filter: 'user_id=eq.' + user.id
+      }, () => refreshCloud())
+      .subscribe();
+
+    return () => {
+      active = false;
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('pageshow', onVisible);
+      window.removeEventListener('online', onOnline);
+      supabase.removeChannel(channel);
+    };
+  }, [user?.id, dataReady, syncEnabled]);
 
   const categories = [
     '1. Tableau & Protection',

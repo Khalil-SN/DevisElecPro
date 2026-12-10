@@ -419,6 +419,24 @@ export default function App() {
     return new File([blob], filename, { type: 'application/pdf' });
   };
 
+  // Télécharge exactement le même PDF A4 que celui utilisé pour WhatsApp.
+  const handlePrintPdf = async (quote) => {
+    try {
+      const pdfFile = await createQuotePdf(quote);
+      const objectUrl = URL.createObjectURL(pdfFile);
+      const link = document.createElement('a');
+      link.href = objectUrl;
+      link.download = pdfFile.name;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
+    } catch (error) {
+      console.error('Erreur de génération du PDF :', error);
+      window.alert(`Impossible de créer le PDF : ${error?.message || error || "erreur inconnue"}.`);
+    }
+  };
+
   // Partage le PDF réel avec le récapitulatif WhatsApp.
   const handleWhatsAppShare = async (quote) => {
     const totals = calculateTotals(quote);
@@ -1565,11 +1583,11 @@ export default function App() {
                   <span>Partager sur WhatsApp</span>
                 </button>
                 <button
-                  onClick={() => window.print()}
+                  onClick={() => handlePrintPdf(currentQuote)}
                   className="text-xs font-bold px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 flex items-center gap-1.5 shadow"
                 >
                   <Printer className="w-4 h-4" />
-                  <span>Imprimer / Enregistrer PDF</span>
+                  <span>Télécharger / Imprimer PDF</span>
                 </button>
               </div>
             </div>

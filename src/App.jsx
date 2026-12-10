@@ -373,10 +373,21 @@ export default function App() {
     updateCurrentQuote((q) => ({ ...q, lines: [...q.lines, ...generatedLines] }));
   };
 
-  // Partage WhatsApp
+  // Normalise les numéros sénégalais et internationaux pour wa.me
+  const normalizeWhatsAppPhone = (value) => {
+    let digits = String(value || '').replace(/\\D/g, '');
+    if (digits.startsWith('00')) digits = digits.slice(2);
+    if (digits.length === 9) digits = '221' + digits;
+    if (digits.startsWith('221') && digits.length === 12) return digits;
+    // Les numéros internationaux déjà saisis avec leur indicatif sont conservés.
+    if (digits.length >= 10 && digits.length <= 15) return digits;
+    return '';
+  };
+
+  // Partage du récapitulatif du devis sur WhatsApp
   const handleWhatsAppShare = (quote) => {
     const totals = calculateTotals(quote);
-    const phoneClean = (quote.clientPhone || '').replace(/[^0-9]/g, '');
+    const phoneClean = normalizeWhatsAppPhone(quote.clientPhone);
     const msg = [
       `*${profile.companyName.toUpperCase()}*`,
       `${quote.type} N° *${quote.number}*`,
@@ -395,7 +406,8 @@ export default function App() {
     const url = phoneClean
       ? `https://wa.me/${phoneClean}?text=${encodeURIComponent(msg)}`
       : `https://wa.me/?text=${encodeURIComponent(msg)}`;
-    window.open(url, '_blank');
+    // Ouvre WhatsApp avec le récapitulatif prérempli. L'utilisateur confirme l'envoi.
+    window.open(url, '_blank', 'noopener,noreferrer');
   };
 
   // Upload logo

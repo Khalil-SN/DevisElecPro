@@ -161,9 +161,10 @@ const normalizeQuoteIdentity = (quote) => {
 };
 
 // La fusion utilise désormais l'ID permanent, jamais le numéro seul.
-const mergeQuotesById = (localQuotes = [], cloudQuotes = []) => {
+const mergeQuotesById = (localQuotes = [], cloudQuotes = [], deletedQuoteIds = []) => {
   const result = [];
   const positions = new Map();
+  const deleted = new Set((deletedQuoteIds || []).map((id) => String(id)));
   const timestampOf = (quote) => {
     const value = quote?.updatedAt || quote?.updated_at || quote?.modifiedAt || quote?.modified_at;
     const time = value ? new Date(value).getTime() : 0;
@@ -171,12 +172,13 @@ const mergeQuotesById = (localQuotes = [], cloudQuotes = []) => {
   };
   (cloudQuotes || []).map(normalizeQuoteIdentity).forEach((quote) => {
     const key = String(quote.id);
-    if (positions.has(key)) return;
+    if (deleted.has(key) || positions.has(key)) return;
     positions.set(key, result.length);
     result.push(quote);
   });
   (localQuotes || []).map(normalizeQuoteIdentity).forEach((quote) => {
     const key = String(quote.id);
+    if (deleted.has(key)) return;
     if (!positions.has(key)) {
       positions.set(key, result.length);
       result.push(quote);
@@ -287,6 +289,14 @@ export default function App() {
     }
   });
 
+  const [deletedQuoteIds, setDeletedQuoteIds] = useState(() => {
+    try {
+      const saved = localStorage.getItem('dep_deleted_quote_ids_v1');
+      return saved ? [...new Set(JSON.parse(saved).map(String))] : [];
+    } catch {
+      return [];
+    }
+  });
   const [currentQuoteId, setCurrentQuoteId] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('Tous');
@@ -314,6 +324,11 @@ export default function App() {
     try { localStorage.setItem('dep_quotes_v2', JSON.stringify(quotes)); }
     catch { setStorageWarning('Le stockage local est saturé ou indisponible. Exportez immédiatement une sauvegarde et libérez de l’espace.'); }
   }, [quotes]);
+
+  useEffect(() => {
+    try { localStorage.setItem('dep_deleted_quote_ids_v1', JSON.stringify(deletedQuoteIds)); }
+    catch { setStorageWarning('La liste des suppressions n’a pas pu être sauvegardée localement. Exportez une sauvegarde dès que possible.'); }
+  }, [deletedQuoteIds]);
 
   const currentQuote = useMemo(
     () => quotes.find((q) => q.id === currentQuoteId) || quotes[0],
@@ -681,7 +696,8 @@ export default function App() {
       profile,
       catalog,
       clients,
-      quotes
+      quotes,
+      deletedQuoteIds
     };
     const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -713,7 +729,7 @@ export default function App() {
         version: 1,
         exportedAt: new Date().toISOString(),
         deviceLocalRecovery: recovery,
-        currentDevice: { profile, catalog, clients, quotes },
+        currentDevice: { profile, catalog, clients, quotes, deletedQuoteIds },
         latestCloud: data ? { data: data.data || {}, updatedAt: data.updated_at || null } : null
       };
       const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
@@ -748,7 +764,13 @@ export default function App() {
         setProfile({ ...DEFAULT_PROFILE, ...backup.profile });
         setCatalog(backup.catalog);
         setClients(backup.clients);
-        setQuotes(backup.quotes.map(normalizeQuoteIdentity));
+        const restoredDeletedIds = [...new Set([
+          ...deletedQuoteIds,
+          ...(Array.isArray(backup.deletedQuoteIds) ? backup.deletedQuoteIds.map(String) : [])
+        ].map(String))];
+        setDeletedQuoteIds(restoredDeletedIds);
+        const restoredDeletedSet = new Set(restoredDeletedIds);
+        setQuotes(backup.quotes.map(normalizeQuoteIdentity).filter((quote) => !restoredDeletedSet.has(String(quote.id))));
         setCurrentQuoteId(null);
         setActiveTab('dashboard');
         window.alert('Sauvegarde restaurée avec succès.');
@@ -872,7 +894,8 @@ export default function App() {
           profile: readLocal('dep_profile_v2'),
           catalog: readLocal('dep_catalog_v2'),
           clients: readLocal('dep_clients_v2'),
-          quotes: readLocal('dep_quotes_v2')
+          quotes: readLocal('dep_quotes_v2'),
+          deletedQuoteIds: readLocal('dep_deleted_quote_ids_v1') || []
         };
         // Keep a recovery copy before cloud data replaces this device's local cache.
         if (Object.values(localSnapshot).some((value) => value && (!Array.isArray(value) || value.length > 0))) {
@@ -888,7 +911,12 @@ export default function App() {
         if (Array.isArray(saved.clients)) setClients(saved.clients);
         let localQuotesWereMerged = false;
         if (Array.isArray(saved.quotes)) {
-          const mergedQuotes = mergeQuotesById(localSnapshot.quotes || [], saved.quotes);
+          const mergedDeletedIds = [...new Set([
+            ...(Array.isArray(localSnapshot.deletedQuoteIds) ? localSnapshot.deletedQuoteIds : []),
+            ...(Array.isArray(saved.deletedQuoteIds) ? saved.deletedQuoteIds : [])
+          ].map(String))];
+          setDeletedQuoteIds(mergedDeletedIds);
+          const mergedQuotes = mergeQuotesById(localSnapshot.quotes || [], saved.quotes, mergedDeletedIds);
           setQuotes(mergedQuotes);
           localQuotesWereMerged = JSON.stringify(mergedQuotes) !== JSON.stringify(saved.quotes);
         }
@@ -904,6 +932,7 @@ export default function App() {
           setCatalog(INITIAL_CATALOG);
           setClients([]);
           setQuotes([]);
+          setDeletedQuoteIds([]);
           setCurrentQuoteId(null);
         }
         setSyncStatus(previousLocalOwner && previousLocalOwner !== user.id
@@ -919,7 +948,7 @@ export default function App() {
 
   useEffect(() => {
     if (!user || !dataReady || !syncEnabled || syncConflict) return undefined;
-    const payload = { profile, catalog, clients, quotes };
+    const payload = { profile, catalog, clients, quotes, deletedQuoteIds };
     const timer = setTimeout(async () => {
       if (syncBusyRef.current) {
         setTimeout(() => setSyncRetryTick((tick) => tick + 1), 250);
@@ -970,7 +999,7 @@ export default function App() {
       }
     }, 700);
     return () => clearTimeout(timer);
-  }, [user?.id, dataReady, syncEnabled, syncConflict, syncRetryTick, profile, catalog, clients, quotes]);
+  }, [user?.id, dataReady, syncEnabled, syncConflict, syncRetryTick, profile, catalog, clients, quotes, deletedQuoteIds]);
 
   const categories = [
     '1. Tableau & Protection',
@@ -1286,7 +1315,12 @@ export default function App() {
                         </button>
                         <button
                           title="Supprimer"
-                          onClick={() => setQuotes((prev) => prev.filter((item) => item.id !== q.id))}
+                          onClick={() => {
+                            if (!window.confirm(`Supprimer définitivement le devis ${q.number} de la liste ? Cette suppression sera synchronisée sur vos appareils.`)) return;
+                            setDeletedQuoteIds((prev) => [...new Set([...prev, String(q.id)])]);
+                            setQuotes((prev) => prev.filter((item) => item.id !== q.id));
+                            if (currentQuoteId === q.id) setCurrentQuoteId(null);
+                          }}
                           className="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600"
                         >
                           <Trash2 className="w-4 h-4" />

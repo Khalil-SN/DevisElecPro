@@ -161,78 +161,7 @@ export default function App() {
   const [authMessage, setAuthMessage] = useState('');
   const [authBusy, setAuthBusy] = useState(false);
 
-  useEffect(() => {
-    let alive = true;
-    supabase.auth.getSession().then(({ data, error }) => {
-      if (!alive) return;
-      if (error) setSyncStatus(error.message);
-      setUser(data?.session?.user || null);
-      setAuthLoading(false);
-    });
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user || null);
-      if (!session?.user) setDataReady(false);
-    });
-    return () => {
-      alive = false;
-      listener.subscription.unsubscribe();
-    };
-  }, []);
 
-  useEffect(() => {
-    if (!user) {
-      setDataReady(false);
-      return;
-    }
-    let cancelled = false;
-    setDataReady(false);
-    setSyncStatus('Chargement de vos données…');
-    (async () => {
-      const { data, error } = await supabase
-        .from('user_data')
-        .select('data')
-        .eq('user_id', user.id)
-        .maybeSingle();
-      if (cancelled) return;
-      if (error) {
-        setSyncStatus('Synchronisation indisponible : ' + error.message);
-        setDataReady(true);
-        return;
-      }
-      if (data?.data) {
-        const saved = data.data;
-        if (saved.profile && typeof saved.profile === 'object') setProfile({ ...DEFAULT_PROFILE, ...saved.profile });
-        if (Array.isArray(saved.catalog)) {
-          const priceMap = new Map(saved.catalog.map((item) => [item.id, item.unitPrice]));
-          const customItems = saved.catalog.filter((item) => !INITIAL_CATALOG.some((base) => base.id === item.id));
-          setCatalog([...INITIAL_CATALOG.map((item) => ({ ...item, unitPrice: priceMap.has(item.id) ? priceMap.get(item.id) : item.unitPrice })), ...customItems]);
-        }
-        if (Array.isArray(saved.clients)) setClients(saved.clients);
-        if (Array.isArray(saved.quotes)) setQuotes(saved.quotes);
-        setCurrentQuoteId(null);
-        setSyncStatus('Données chargées depuis votre compte');
-      } else {
-        setSyncStatus('Première connexion : transfert des données de cet appareil…');
-      }
-      setDataReady(true);
-    })();
-    return () => { cancelled = true; };
-  }, [user?.id]);
-
-  useEffect(() => {
-    if (!user || !dataReady) return undefined;
-    const payload = { profile, catalog, clients, quotes };
-    const timer = setTimeout(async () => {
-      setSyncStatus('Synchronisation…');
-      const { error } = await supabase.from('user_data').upsert({
-        user_id: user.id,
-        data: payload,
-        updated_at: new Date().toISOString()
-      }, { onConflict: 'user_id' });
-      setSyncStatus(error ? 'Erreur de synchronisation : ' + error.message : 'Synchronisé');
-    }, 700);
-    return () => clearTimeout(timer);
-  }, [user?.id, dataReady, profile, catalog, clients, quotes]);
 
   // Profil artisan
   const [profile, setProfile] = useState(() => {
@@ -657,6 +586,79 @@ export default function App() {
   const [catalogCatFilter, setCatalogCatFilter] = useState('Toutes');
   const [pickerSearch, setPickerSearch] = useState('');
   const [editorMode, setEditorMode] = useState('libre');
+
+  useEffect(() => {
+    let alive = true;
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (!alive) return;
+      if (error) setSyncStatus(error.message);
+      setUser(data?.session?.user || null);
+      setAuthLoading(false);
+    });
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user || null);
+      if (!session?.user) setDataReady(false);
+    });
+    return () => {
+      alive = false;
+      listener.subscription.unsubscribe();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!user) {
+      setDataReady(false);
+      return;
+    }
+    let cancelled = false;
+    setDataReady(false);
+    setSyncStatus('Chargement de vos données…');
+    (async () => {
+      const { data, error } = await supabase
+        .from('user_data')
+        .select('data')
+        .eq('user_id', user.id)
+        .maybeSingle();
+      if (cancelled) return;
+      if (error) {
+        setSyncStatus('Synchronisation indisponible : ' + error.message);
+        setDataReady(true);
+        return;
+      }
+      if (data?.data) {
+        const saved = data.data;
+        if (saved.profile && typeof saved.profile === 'object') setProfile({ ...DEFAULT_PROFILE, ...saved.profile });
+        if (Array.isArray(saved.catalog)) {
+          const priceMap = new Map(saved.catalog.map((item) => [item.id, item.unitPrice]));
+          const customItems = saved.catalog.filter((item) => !INITIAL_CATALOG.some((base) => base.id === item.id));
+          setCatalog([...INITIAL_CATALOG.map((item) => ({ ...item, unitPrice: priceMap.has(item.id) ? priceMap.get(item.id) : item.unitPrice })), ...customItems]);
+        }
+        if (Array.isArray(saved.clients)) setClients(saved.clients);
+        if (Array.isArray(saved.quotes)) setQuotes(saved.quotes);
+        setCurrentQuoteId(null);
+        setSyncStatus('Données chargées depuis votre compte');
+      } else {
+        setSyncStatus('Première connexion : transfert des données de cet appareil…');
+      }
+      setDataReady(true);
+    })();
+    return () => { cancelled = true; };
+  }, [user?.id]);
+
+  useEffect(() => {
+    if (!user || !dataReady) return undefined;
+    const payload = { profile, catalog, clients, quotes };
+    const timer = setTimeout(async () => {
+      setSyncStatus('Synchronisation…');
+      const { error } = await supabase.from('user_data').upsert({
+        user_id: user.id,
+        data: payload,
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'user_id' });
+      setSyncStatus(error ? 'Erreur de synchronisation : ' + error.message : 'Synchronisé');
+    }, 700);
+    return () => clearTimeout(timer);
+  }, [user?.id, dataReady, profile, catalog, clients, quotes]);
 
   const categories = [
     '1. Tableau & Protection',

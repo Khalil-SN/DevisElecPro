@@ -1282,7 +1282,7 @@ export default function App() {
   };
 
   if (authLoading) {
-    return <div className="min-h-screen flex items-center justify-center bg-slate-900 text-white">Connexion sécurisée à Devis Élec Pro…</div>;
+    return <div className="min-h-screen flex items-center justify-center bg-slate-900 text-white">Connexion sécurisée à DevisÉlecPro…</div>;
   }
 
   if (!user) {
@@ -1291,7 +1291,7 @@ export default function App() {
         <div className="w-full max-w-md bg-white rounded-3xl p-7 shadow-2xl">
           <div className="flex items-center gap-3 mb-6">
             <div className="w-12 h-12 rounded-2xl bg-amber-500 flex items-center justify-center text-slate-900"><Zap className="w-7 h-7 fill-current" /></div>
-            <div><h1 className="font-extrabold text-xl text-slate-900">Devis Élec Pro</h1><p className="text-xs text-slate-500">Votre espace professionnel sécurisé</p></div>
+            <div><h1 className="font-extrabold text-xl text-slate-900">DevisÉlecPro</h1><p className="text-xs text-slate-500">Votre espace professionnel sécurisé</p></div>
           </div>
           <h2 className="text-lg font-bold text-slate-900 mb-1">{authMode === 'signup' ? 'Créer un compte' : 'Connexion'}</h2>
           <p className="text-sm text-slate-500 mb-5">Vos devis, clients et tarifs vous suivent sur tous vos appareils.</p>
@@ -1334,7 +1334,7 @@ export default function App() {
               <Zap className="w-5 h-5 fill-current" />
             </div>
             <div>
-              <h1 className="font-bold text-base leading-tight">Devis Élec Pro</h1>
+              <h1 className="font-bold text-base leading-tight">DevisÉlecPro</h1>
               <p className="text-[11px] text-amber-400">Chiffrage Électrique • FCFA</p>
             </div>
           </div>

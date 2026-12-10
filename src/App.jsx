@@ -425,7 +425,7 @@ export default function App() {
       `Acompte démarrage (${quote.depositPercent}%) : *${formatFCFA(totals.depositAmount)}*`,
       `------------------------`,
       `Contact : ${profile.phone}`
-    ].filter(Boolean).join('\\n');
+    ].filter(Boolean).join('\n');
 
     try {
       const pdfFile = await createQuotePdf(quote);
@@ -448,7 +448,7 @@ export default function App() {
       link.remove();
       window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
 
-      const fallbackMessage = `${msg}\\n\\nLe PDF ${pdfFile.name} a été téléchargé. Joignez-le à ce message depuis WhatsApp.`;
+      const fallbackMessage = `${msg}\n\nLe PDF ${pdfFile.name} a été téléchargé. Joignez-le à ce message depuis WhatsApp.`;
       const url = phoneClean
         ? `https://wa.me/${phoneClean}?text=${encodeURIComponent(fallbackMessage)}`
         : `https://wa.me/?text=${encodeURIComponent(fallbackMessage)}`;

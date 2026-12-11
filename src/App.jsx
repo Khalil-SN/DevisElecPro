@@ -2635,11 +2635,11 @@ export default function App() {
                               </span>
                             ) : (
                               <span style={{ display: 'inline-block', width: '100%', textAlign: 'right', verticalAlign: 'top', whiteSpace: 'nowrap', lineHeight: '1.1' }}>
-                                <span style={{ display: 'block', textAlign: 'right' }}>{formatFCFA(line.unitPrice).replace(' FCFA', '')}</span>
+                                <span style={{ display: 'block', textAlign: 'right' }}>{formatFCFA(line.qty * line.unitPrice).replace(' FCFA', '')}</span>
                                 <span style={{ display: 'block', textAlign: 'right' }}>FCFA</span>
                               </span>
                             )
-                          ) : formatFCFA(line.unitPrice)}
+                          ) : formatFCFA(line.qty * line.unitPrice)}
                         </td>
                       </tr>
                     ))}

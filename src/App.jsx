@@ -843,10 +843,18 @@ export default function App() {
         });
       }
 
-      // Centrer verticalement le logo par rapport au bloc d'informations
-      // de l'entreprise, de façon identique sur iOS et Android.
-      if (brandBlock) brandBlock.style.alignItems = 'center';
-      if (brandLogo?.tagName === 'IMG') brandLogo.style.transform = 'none';
+      // Aligner précisément le centre du logo sur le centre des trois lignes
+      // d'informations de l'entreprise, sur iOS comme sur Android.
+      if (brandBlock && brandLogo && brandDetails) {
+        brandBlock.style.alignItems = 'flex-start';
+        brandLogo.style.transform = 'none';
+        const logoRect = brandLogo.getBoundingClientRect();
+        const detailsRect = brandDetails.getBoundingClientRect();
+        const verticalOffset =
+          (detailsRect.top + detailsRect.height / 2) -
+          (logoRect.top + logoRect.height / 2);
+        brandLogo.style.transform = `translateY(${verticalOffset.toFixed(2)}px)`;
+      }
 
       // Décaler légèrement à gauche le bloc DEVIS / numéro / date dans le PDF.
       if (titleBlock) titleBlock.style.transform = isIOS ? 'translateX(-5%)' : 'translateX(-6.5%)';

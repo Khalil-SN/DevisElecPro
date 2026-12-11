@@ -843,9 +843,12 @@ export default function App() {
         });
       }
 
-      // Aligner précisément le centre du logo sur le centre des trois lignes
-      // d'informations de l'entreprise, sur iOS comme sur Android.
+      // Centrer le logo sur le bloc des trois lignes de l'entreprise.
+      // Attendre que l'image soit chargée avant de mesurer sa hauteur réelle.
       if (brandBlock && brandLogo && brandDetails) {
+        if (brandLogo.complete && brandLogo.decode) {
+          await brandLogo.decode().catch(() => {});
+        }
         brandBlock.style.alignItems = 'flex-start';
         brandLogo.style.transform = 'none';
         const logoRect = brandLogo.getBoundingClientRect();
@@ -853,7 +856,9 @@ export default function App() {
         const verticalOffset =
           (detailsRect.top + detailsRect.height / 2) -
           (logoRect.top + logoRect.height / 2);
-        brandLogo.style.transform = `translateY(${verticalOffset.toFixed(2)}px)`;
+        // Le logo paraissait encore légèrement trop haut sur le PDF final :
+        // appliquer 3 px supplémentaires vers le bas après le centrage calculé.
+        brandLogo.style.transform = `translateY(${(verticalOffset + 3).toFixed(2)}px)`;
       }
 
       // Décaler légèrement à gauche le bloc DEVIS / numéro / date dans le PDF.

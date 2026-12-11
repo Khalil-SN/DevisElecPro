@@ -2614,7 +2614,7 @@ export default function App() {
                         <td className="py-2.5 px-3 text-right text-slate-600">
                           {/tube annelé.*16|boîte d'encastrement|disjoncteur/i.test(line.designation || '') ? (
                             isAndroid ? (
-                              <span style={{ display: 'table', width: 'auto', marginLeft: 'auto', marginRight: 0, textAlign: 'center', whiteSpace: 'nowrap', lineHeight: '1.1' }}>
+                              <span style={{ display: 'inline-table', width: 'auto', verticalAlign: 'top', textAlign: 'center', whiteSpace: 'nowrap', lineHeight: '1.1' }}>
                                 <span style={{ display: 'table-row' }}><span style={{ display: 'table-cell', textAlign: 'center' }}>{formatFCFA(line.unitPrice).replace(' FCFA', '')}</span></span>
                                 <span style={{ display: 'table-row' }}><span style={{ display: 'table-cell', textAlign: 'center' }}>FCFA</span></span>
                               </span>
@@ -2629,7 +2629,7 @@ export default function App() {
                         <td className="py-2.5 px-3 text-right font-bold text-slate-900">
                           {/tube annelé.*16|boîte d'encastrement|disjoncteur/i.test(line.designation || '') ? (
                             isAndroid ? (
-                              <span style={{ display: 'table', width: 'auto', marginLeft: 'auto', marginRight: 0, textAlign: 'center', whiteSpace: 'nowrap', lineHeight: '1.1' }}>
+                              <span style={{ display: 'inline-table', width: 'auto', verticalAlign: 'top', textAlign: 'center', whiteSpace: 'nowrap', lineHeight: '1.1' }}>
                                 <span style={{ display: 'table-row' }}><span style={{ display: 'table-cell', textAlign: 'center' }}>{formatFCFA(line.qty * line.unitPrice).replace(' FCFA', '')}</span></span>
                                 <span style={{ display: 'table-row' }}><span style={{ display: 'table-cell', textAlign: 'center' }}>FCFA</span></span>
                               </span>

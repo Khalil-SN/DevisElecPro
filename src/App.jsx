@@ -842,6 +842,9 @@ export default function App() {
         });
       }
 
+      // Décaler légèrement à gauche le bloc DEVIS / numéro / date dans le PDF.
+      if (titleBlock) titleBlock.style.transform = 'translateX(-2%)';
+
       const blob = await html2pdf()
         .set({
           // Marges A4 symétriques : la feuille iOS est dimensionnée pour tenir

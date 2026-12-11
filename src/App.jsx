@@ -735,11 +735,25 @@ export default function App() {
         if (clientBlock) Object.assign(clientBlock.style, {
           padding: '8px', lineHeight: '1.1'
         });
+        // Reproduire explicitement l'en-tête Android sur iOS :
+        // bloc entreprise à gauche, bloc document aligné à droite,
+        // sans dépendre des classes responsive ou des pseudo-éléments CSS.
         if (brandBlock) Object.assign(brandBlock.style, {
+          display: 'flex', flexDirection: 'row', alignItems: 'flex-start',
+          gap: '16px', flex: '1 1 auto', minWidth: '0'
+        });
+        const brandLogo = brandBlock?.firstElementChild;
+        const brandDetails = brandBlock?.lastElementChild;
+        if (brandLogo) Object.assign(brandLogo.style, {
+          flex: '0 0 auto', objectFit: 'contain'
+        });
+        if (brandDetails) Object.assign(brandDetails.style, {
           flex: '1 1 auto', minWidth: '0'
         });
         if (titleBlock) Object.assign(titleBlock.style, {
-          flex: '0 0 180px', minWidth: '180px', textAlign: 'right'
+          display: 'flex', flexDirection: 'column', alignItems: 'flex-end',
+          flex: '0 0 180px', width: '180px', minWidth: '180px',
+          textAlign: 'right'
         });
         // Garder les cinq colonnes dans la largeur de la feuille sur iOS.
         tables.forEach((table) => {
@@ -777,13 +791,17 @@ export default function App() {
           columnGap: '12px'
         });
         if (badge) Object.assign(badge.style, {
-          display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-          minHeight: '30px', padding: '6px 12px', boxSizing: 'border-box',
-          backgroundColor: '#0f172a', borderRadius: '8px', textAlign: 'center'
+          position: 'relative', display: 'inline-flex', alignItems: 'center',
+          justifyContent: 'center', alignSelf: 'flex-end',
+          minWidth: '84px', minHeight: '30px', height: '30px',
+          padding: '6px 12px', boxSizing: 'border-box',
+          backgroundColor: '#0f172a', borderRadius: '8px',
+          overflow: 'visible', textAlign: 'center'
         });
         if (badgeText) Object.assign(badgeText.style, {
-          color: '#fbbf24', fontWeight: '700', fontSize: '14px',
-          lineHeight: '18px', letterSpacing: '0.05em', whiteSpace: 'nowrap'
+          display: 'block', position: 'relative', color: '#fbbf24',
+          fontWeight: '700', fontSize: '14px', lineHeight: '18px',
+          letterSpacing: '0.05em', whiteSpace: 'nowrap'
         });
       }
 

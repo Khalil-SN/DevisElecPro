@@ -704,6 +704,7 @@ export default function App() {
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     const header = element.querySelector('.border-b-2.border-slate-900');
     const brandBlock = header?.firstElementChild;
+    const brandLogo = brandBlock?.firstElementChild;
     const titleBlock = header?.lastElementChild;
     const badge = titleBlock?.firstElementChild;
     const badgeText = badge?.firstElementChild;
@@ -714,7 +715,7 @@ export default function App() {
     const totalsGrid = element.querySelector('.grid.grid-cols-1.sm\\:grid-cols-2');
     const totalsCard = totalsGrid?.children?.[1];
     const targets = [...new Set([
-      element, header, brandBlock, titleBlock, badge, badgeText, totalsGrid,
+      element, header, brandBlock, brandLogo, titleBlock, badge, badgeText, totalsGrid,
       clientBlock, totalsCard, ...sheetChildren, ...tables, ...tableCells
     ].filter(Boolean))];
     const originalStyles = targets.map((node) => node.getAttribute('style'));
@@ -752,7 +753,6 @@ export default function App() {
           display: 'flex', flexDirection: 'row', alignItems: 'flex-start',
           gap: '16px', flex: '1 1 auto', minWidth: '0'
         });
-        const brandLogo = brandBlock?.firstElementChild;
         const brandDetails = brandBlock?.lastElementChild;
         if (brandLogo) Object.assign(brandLogo.style, {
           flex: '0 0 auto', objectFit: 'contain'
@@ -843,9 +843,11 @@ export default function App() {
         });
       }
 
-      // Centrer verticalement le texte de l'entreprise par rapport au logo
-      // sur iOS et Android, sans déplacer le bloc de l'en-tête.
+      // Centrer verticalement le texte de l'entreprise par rapport au logo.
       if (brandBlock) brandBlock.style.alignItems = 'center';
+      // Descendre très légèrement le logo uniquement dans le PDF final.
+      // L'aperçu à l'écran et les autres éléments de l'en-tête restent inchangés.
+      if (brandLogo?.tagName === 'IMG') brandLogo.style.transform = 'translateY(3px)';
 
       // Décaler légèrement à gauche le bloc DEVIS / numéro / date dans le PDF.
       if (titleBlock) titleBlock.style.transform = isIOS ? 'translateX(-5%)' : 'translateX(-6.5%)';

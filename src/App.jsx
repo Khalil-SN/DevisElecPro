@@ -698,8 +698,14 @@ export default function App() {
     const badge = titleBlock?.firstElementChild;
     const badgeText = badge?.firstElementChild;
     const tables = Array.from(element.querySelectorAll('table'));
+    const tableCells = tables.flatMap((table) => Array.from(table.querySelectorAll('th, td')));
+    const sheetChildren = Array.from(element.children);
+    const clientBlock = sheetChildren[1];
     const totalsGrid = element.querySelector('.grid.grid-cols-1.sm\\:grid-cols-2');
-    const targets = [element, header, brandBlock, titleBlock, badge, badgeText, totalsGrid, ...tables].filter(Boolean);
+    const targets = [...new Set([
+      element, header, brandBlock, titleBlock, badge, badgeText, totalsGrid,
+      clientBlock, ...sheetChildren, ...tables, ...tableCells
+    ].filter(Boolean))];
     const originalStyles = targets.map((node) => node.getAttribute('style'));
 
     try {
@@ -711,14 +717,23 @@ export default function App() {
         element.style.minWidth = '730px';
         element.style.maxWidth = '730px';
         element.style.boxSizing = 'border-box';
-        element.style.padding = '40px';
+        element.style.padding = '28px';
         element.style.boxShadow = 'none';
+        // Compacter verticalement la feuille iOS pour éviter une seconde page
+        // sans réduire la largeur ni modifier le rendu PDF Android.
+        sheetChildren.forEach((child, index) => {
+          if (index > 0) child.style.marginTop = '12px';
+        });
         if (header) {
           Object.assign(header.style, {
             display: 'flex', flexDirection: 'row', alignItems: 'flex-start',
-            justifyContent: 'space-between', gap: '24px', width: '100%'
+            justifyContent: 'space-between', gap: '16px', width: '100%',
+            paddingBottom: '14px'
           });
         }
+        if (clientBlock) Object.assign(clientBlock.style, {
+          padding: '10px', lineHeight: '1.2'
+        });
         if (brandBlock) Object.assign(brandBlock.style, {
           flex: '1 1 auto', minWidth: '0'
         });
@@ -732,12 +747,16 @@ export default function App() {
           });
           Array.from(table.rows).forEach((row) => {
             Array.from(row.cells).forEach((cell, index) => {
-              const widths = ['52%', '14%', '8%', '13%', '13%'];
+              const widths = ['58%', '12%', '7%', '11.5%', '11.5%'];
               if (widths[index]) {
                 cell.style.width = widths[index];
                 cell.style.boxSizing = 'border-box';
                 cell.style.overflowWrap = 'anywhere';
               }
+              cell.style.paddingTop = cell.tagName === 'TH' ? '6px' : '5px';
+              cell.style.paddingBottom = cell.tagName === 'TH' ? '6px' : '5px';
+              cell.style.lineHeight = '1.2';
+              cell.style.fontSize = '11px';
             });
           });
         });
@@ -746,7 +765,9 @@ export default function App() {
           display: 'grid',
           gridTemplateColumns: 'minmax(0, 1.15fr) minmax(0, 1fr)',
           width: '100%',
-          alignItems: 'start'
+          alignItems: 'start',
+          paddingTop: '8px',
+          columnGap: '12px'
         });
         if (badge) Object.assign(badge.style, {
           display: 'inline-flex', alignItems: 'center', justifyContent: 'center',

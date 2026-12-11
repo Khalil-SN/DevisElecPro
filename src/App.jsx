@@ -777,7 +777,7 @@ export default function App() {
               } else {
                 cell.style.paddingTop = '5px';
                 cell.style.paddingBottom = '5px';
-                cell.style.lineHeight = '1.25';
+                cell.style.lineHeight = '1.35';
                 cell.style.verticalAlign = 'middle';
               }
               cell.style.fontSize = '10px';

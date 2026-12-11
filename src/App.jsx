@@ -2613,9 +2613,9 @@ export default function App() {
                         <td className="py-2.5 px-2 text-center font-semibold">{line.qty}</td>
                         <td className="py-2.5 px-3 text-right text-slate-600">
                           {isAndroid ? (
-                            <span style={{ display: 'inline-table', width: 'auto', verticalAlign: 'top', textAlign: 'center', whiteSpace: 'nowrap', lineHeight: '1.1' }}>
-                              <span style={{ display: 'table-row' }}><span style={{ display: 'table-cell', textAlign: 'center' }}>{formatFCFA(line.unitPrice).replace(' FCFA', '')}</span></span>
-                              <span style={{ display: 'table-row' }}><span style={{ display: 'table-cell', textAlign: 'center' }}>FCFA</span></span>
+                            <span style={{ display: 'inline-table', width: 'auto', verticalAlign: 'top', textAlign: 'right', whiteSpace: 'nowrap', lineHeight: '1.1' }}>
+                              <span style={{ display: 'table-row' }}><span style={{ display: 'table-cell', textAlign: 'right' }}>{formatFCFA(line.unitPrice).replace(' FCFA', '')}</span></span>
+                              <span style={{ display: 'table-row' }}><span style={{ display: 'table-cell', textAlign: 'right' }}>FCFA</span></span>
                             </span>
                           ) : (
                             /tube annelé.*16|boîte d'encastrement|disjoncteur/i.test(line.designation || '') ? (
@@ -2628,9 +2628,9 @@ export default function App() {
                         </td>
                         <td className="py-2.5 px-3 text-right font-bold text-slate-900">
                           {isAndroid ? (
-                            <span style={{ display: 'inline-table', width: 'auto', verticalAlign: 'top', textAlign: 'center', whiteSpace: 'nowrap', lineHeight: '1.1' }}>
-                              <span style={{ display: 'table-row' }}><span style={{ display: 'table-cell', textAlign: 'center' }}>{formatFCFA(line.qty * line.unitPrice).replace(' FCFA', '')}</span></span>
-                              <span style={{ display: 'table-row' }}><span style={{ display: 'table-cell', textAlign: 'center' }}>FCFA</span></span>
+                            <span style={{ display: 'inline-table', width: 'auto', verticalAlign: 'top', textAlign: 'right', whiteSpace: 'nowrap', lineHeight: '1.1' }}>
+                              <span style={{ display: 'table-row' }}><span style={{ display: 'table-cell', textAlign: 'right' }}>{formatFCFA(line.qty * line.unitPrice).replace(' FCFA', '')}</span></span>
+                              <span style={{ display: 'table-row' }}><span style={{ display: 'table-cell', textAlign: 'right' }}>FCFA</span></span>
                             </span>
                           ) : (
                             /tube annelé.*16|boîte d'encastrement|disjoncteur/i.test(line.designation || '') ? (

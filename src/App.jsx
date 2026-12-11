@@ -527,8 +527,8 @@ export default function App() {
           const total = calculateTotals(nextQuote).grandTotal;
           if (paid > 0) {
             nextQuote.status = paid >= total ? 'Payée' : 'Partiellement payée';
-          } else if (['Payée', 'Partiellement payée'].includes(nextQuote.status)) {
-            nextQuote.status = 'Facturé';
+          } else {
+            nextQuote.status = 'En attente';
           }
         }
 
@@ -601,7 +601,7 @@ export default function App() {
       number: nextDocumentNumber(quotes, 'FAC'),
       createdAt: now,
       type: 'Facture',
-      status: 'Facturé',
+      status: 'En attente',
       date: getLocalDate(),
       sourceQuoteId: quote.id,
       updatedAt: now,
@@ -1536,7 +1536,8 @@ export default function App() {
     const matchesSearch =
       q.clientName.toLowerCase().includes(searchTerm.toLowerCase()) ||
       q.number.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus = statusFilter === 'Tous' || q.status === statusFilter;
+    const effectiveStatus = q.type === 'Facture' && q.status === 'Facturé' ? 'En attente' : q.status;
+    const matchesStatus = statusFilter === 'Tous' || effectiveStatus === statusFilter;
     return matchesSearch && matchesStatus;
   });
 
@@ -1744,7 +1745,7 @@ export default function App() {
               <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
                 <p className="text-xs font-medium text-slate-500 uppercase">Acceptés / Facturés</p>
                 <p className="text-2xl font-bold text-emerald-600 mt-1">
-                  {quotes.filter((q) => ['Accepté', 'Facturé', 'Partiellement payée', 'Payée'].includes(q.status)).length}
+                  {quotes.filter((q) => ['Accepté', 'En attente', 'Facturé', 'Partiellement payée', 'Payée'].includes(q.status)).length}
                 </p>
               </div>
               <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
@@ -1772,7 +1773,7 @@ export default function App() {
                 />
               </div>
               <div className="flex gap-1.5 overflow-x-auto pb-1 sm:pb-0">
-                {['Tous', 'Brouillon', 'Envoyé', 'Accepté', 'Refusé', 'Facturé', 'Partiellement payée', 'Payée'].map((st) => (
+                {['Tous', 'Brouillon', 'Envoyé', 'Accepté', 'Refusé', 'En attente', 'Partiellement payée', 'Payée'].map((st) => (
                   <button
                     key={st}
                     onClick={() => setStatusFilter(st)}
@@ -1807,7 +1808,7 @@ export default function App() {
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-bold text-slate-900">{q.number}</span>
                         <span className="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-medium">
-                          {q.status}
+                          {q.type === 'Facture' && q.status === 'Facturé' ? 'En attente' : q.status}
                         </span>
                         <span className="text-xs text-slate-400">{q.date}</span>
                       </div>
@@ -1890,7 +1891,7 @@ export default function App() {
                     className="text-xs font-semibold px-3 py-1.5 rounded-xl bg-amber-100 text-amber-900 border-0 focus:ring-2 focus:ring-amber-500 disabled:opacity-80 disabled:cursor-not-allowed"
                   >
                     {(currentQuote.type === 'Facture'
-                      ? ['Facturé', 'Partiellement payée', 'Payée']
+                      ? ['En attente', 'Partiellement payée', 'Payée']
                       : ['Brouillon', 'Envoyé', 'Accepté', 'Refusé']
                     ).map((st) => (
                       <option key={st} value={st}>{st}</option>
@@ -2650,7 +2651,7 @@ export default function App() {
                             <p className="font-bold text-slate-700 mb-1">Règlements enregistrés :</p>
                             {paymentSummary.payments.map((payment) => (
                               <p key={payment.id} className="flex justify-between gap-2 text-[10px] text-slate-600">
-                                <span>{payment.date} · {payment.method}</span>
+                                <span>{payment.date} · {payment.method}{payment.note ? ` · ${payment.note}` : ''}</span>
                                 <span>{formatFCFA(payment.amount)}</span>
                               </p>
                             ))}

@@ -704,12 +704,12 @@ export default function App() {
 
     try {
       if (isIOS) {
-        // Reprendre la largeur desktop de référence (max-w-4xl = 896 px).
-        // Une largeur trop étroite sur iPhone provoquait des retours à la ligne
-        // supplémentaires et faisait déborder le PDF sur une deuxième page.
-        element.style.width = '896px';
-        element.style.minWidth = '896px';
-        element.style.maxWidth = '896px';
+        // Adapter la feuille à la largeur imprimable A4 :
+        // 210 mm - 8 mm de marge de chaque côté ≈ 733 px à 96 dpi.
+        // 896 px dépassait la zone imprimable et coupait le bord droit sur iOS.
+        element.style.width = '733px';
+        element.style.minWidth = '733px';
+        element.style.maxWidth = '733px';
         element.style.boxSizing = 'border-box';
         element.style.padding = '40px';
         element.style.boxShadow = 'none';
@@ -761,8 +761,9 @@ export default function App() {
 
       const blob = await html2pdf()
         .set({
-          // Décaler légèrement vers la gauche le cadre et le devis sur iOS uniquement.
-          margin: isIOS ? [8, 4, 8, 12] : [8, 8, 8, 8],
+          // Marges A4 symétriques : la feuille iOS est dimensionnée pour tenir
+          // dans la largeur imprimable sans rogner son bord droit.
+          margin: [8, 8, 8, 8],
           filename,
           image: { type: 'jpeg', quality: 0.98 },
           html2canvas: {

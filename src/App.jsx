@@ -2581,7 +2581,7 @@ export default function App() {
                       <th className="py-2.5 px-3 text-right rounded-tr-lg">Total</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-200">
+                  <tbody className="divide-y divide-slate-200" style={{ lineHeight: '1.30' }}>
                     {currentQuote.lines.map((line) => (
                       <tr key={line.id}>
                         <td className="py-2.5 px-3 font-medium text-slate-800">{line.designation}</td>

@@ -732,7 +732,8 @@ export default function App() {
 
       const blob = await html2pdf()
         .set({
-          margin: [8, 8, 8, 8],
+          // Décaler légèrement vers la gauche le cadre et le devis sur iOS uniquement.
+          margin: isIOS ? [8, 4, 8, 12] : [8, 8, 8, 8],
           filename,
           image: { type: 'jpeg', quality: 0.98 },
           html2canvas: {

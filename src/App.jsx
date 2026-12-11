@@ -824,6 +824,22 @@ export default function App() {
           fontWeight: '700', fontSize: '14px', lineHeight: '18px',
           letterSpacing: '0.05em', whiteSpace: 'nowrap'
         });
+      } else {
+        // Compacter uniquement les lignes du tableau pendant la capture PDF Android
+        // pour conserver le devis sur une page malgré le FCFA affiché sous certains montants.
+        tables.forEach((table) => {
+          Array.from(table.rows).forEach((row) => {
+            Array.from(row.cells).forEach((cell) => {
+              if (cell.tagName === 'TD') {
+                cell.style.paddingTop = '5px';
+                cell.style.paddingBottom = '5px';
+                cell.style.lineHeight = '1.30';
+                cell.style.fontSize = '10px';
+                cell.style.verticalAlign = 'middle';
+              }
+            });
+          });
+        });
       }
 
       const blob = await html2pdf()

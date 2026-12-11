@@ -843,7 +843,7 @@ export default function App() {
       }
 
       // Décaler légèrement à gauche le bloc DEVIS / numéro / date dans le PDF.
-      if (titleBlock) titleBlock.style.transform = 'translateX(-2%)';
+      if (titleBlock) titleBlock.style.transform = 'translateX(-5%)';
 
       const blob = await html2pdf()
         .set({

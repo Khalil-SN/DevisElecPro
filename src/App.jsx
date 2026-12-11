@@ -768,9 +768,18 @@ export default function App() {
                 cell.style.boxSizing = 'border-box';
                 cell.style.overflowWrap = 'anywhere';
               }
-              cell.style.paddingTop = cell.tagName === 'TH' ? '4px' : '3px';
-              cell.style.paddingBottom = cell.tagName === 'TH' ? '4px' : '3px';
-              cell.style.lineHeight = '1.08';
+              // Garder l'en-tête du tableau inchangé ; aérer uniquement
+              // les cellules de données pour éviter que les lignes se mêlent.
+              if (cell.tagName === 'TH') {
+                cell.style.paddingTop = '4px';
+                cell.style.paddingBottom = '4px';
+                cell.style.lineHeight = '1.08';
+              } else {
+                cell.style.paddingTop = '5px';
+                cell.style.paddingBottom = '5px';
+                cell.style.lineHeight = '1.25';
+                cell.style.verticalAlign = 'middle';
+              }
               cell.style.fontSize = '10px';
             });
           });

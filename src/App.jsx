@@ -693,10 +693,13 @@ export default function App() {
     const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     const header = element.querySelector('.border-b-2.border-slate-900');
+    const brandBlock = header?.firstElementChild;
     const titleBlock = header?.lastElementChild;
     const badge = titleBlock?.firstElementChild;
     const badgeText = badge?.firstElementChild;
-    const targets = [element, header, titleBlock, badge, badgeText].filter(Boolean);
+    const tables = Array.from(element.querySelectorAll('table'));
+    const totalsGrid = element.querySelector('.grid.grid-cols-1.sm\\:grid-cols-2');
+    const targets = [element, header, brandBlock, titleBlock, badge, badgeText, totalsGrid, ...tables].filter(Boolean);
     const originalStyles = targets.map((node) => node.getAttribute('style'));
 
     try {
@@ -716,8 +719,34 @@ export default function App() {
             justifyContent: 'space-between', gap: '24px', width: '100%'
           });
         }
+        if (brandBlock) Object.assign(brandBlock.style, {
+          flex: '1 1 auto', minWidth: '0'
+        });
         if (titleBlock) Object.assign(titleBlock.style, {
-          flex: '0 0 auto', minWidth: '150px', textAlign: 'right'
+          flex: '0 0 180px', minWidth: '180px', textAlign: 'right'
+        });
+        // Garder les cinq colonnes dans la largeur de la feuille sur iOS.
+        tables.forEach((table) => {
+          Object.assign(table.style, {
+            width: '100%', maxWidth: '100%', tableLayout: 'fixed'
+          });
+          Array.from(table.rows).forEach((row) => {
+            Array.from(row.cells).forEach((cell, index) => {
+              const widths = ['52%', '14%', '8%', '13%', '13%'];
+              if (widths[index]) {
+                cell.style.width = widths[index];
+                cell.style.boxSizing = 'border-box';
+                cell.style.overflowWrap = 'anywhere';
+              }
+            });
+          });
+        });
+        // Conserver les conditions à gauche et le bloc des totaux à droite.
+        if (totalsGrid) Object.assign(totalsGrid.style, {
+          display: 'grid',
+          gridTemplateColumns: 'minmax(0, 1.15fr) minmax(0, 1fr)',
+          width: '100%',
+          alignItems: 'start'
         });
         if (badge) Object.assign(badge.style, {
           display: 'inline-flex', alignItems: 'center', justifyContent: 'center',

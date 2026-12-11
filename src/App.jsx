@@ -702,9 +702,10 @@ export default function App() {
     const sheetChildren = Array.from(element.children);
     const clientBlock = sheetChildren[1];
     const totalsGrid = element.querySelector('.grid.grid-cols-1.sm\\:grid-cols-2');
+    const totalsCard = totalsGrid?.children?.[1];
     const targets = [...new Set([
       element, header, brandBlock, titleBlock, badge, badgeText, totalsGrid,
-      clientBlock, ...sheetChildren, ...tables, ...tableCells
+      clientBlock, totalsCard, ...sheetChildren, ...tables, ...tableCells
     ].filter(Boolean))];
     const originalStyles = targets.map((node) => node.getAttribute('style'));
 
@@ -717,7 +718,7 @@ export default function App() {
         element.style.minWidth = '730px';
         element.style.maxWidth = '730px';
         element.style.boxSizing = 'border-box';
-        element.style.padding = '28px';
+        element.style.padding = '20px';
         element.style.boxShadow = 'none';
         // Compacter verticalement la feuille iOS pour éviter une seconde page
         // sans réduire la largeur ni modifier le rendu PDF Android.
@@ -728,11 +729,11 @@ export default function App() {
           Object.assign(header.style, {
             display: 'flex', flexDirection: 'row', alignItems: 'flex-start',
             justifyContent: 'space-between', gap: '16px', width: '100%',
-            paddingBottom: '14px'
+            paddingBottom: '10px'
           });
         }
         if (clientBlock) Object.assign(clientBlock.style, {
-          padding: '10px', lineHeight: '1.2'
+          padding: '8px', lineHeight: '1.1'
         });
         if (brandBlock) Object.assign(brandBlock.style, {
           flex: '1 1 auto', minWidth: '0'
@@ -753,12 +754,18 @@ export default function App() {
                 cell.style.boxSizing = 'border-box';
                 cell.style.overflowWrap = 'anywhere';
               }
-              cell.style.paddingTop = cell.tagName === 'TH' ? '6px' : '5px';
-              cell.style.paddingBottom = cell.tagName === 'TH' ? '6px' : '5px';
-              cell.style.lineHeight = '1.2';
-              cell.style.fontSize = '11px';
+              cell.style.paddingTop = cell.tagName === 'TH' ? '4px' : '3px';
+              cell.style.paddingBottom = cell.tagName === 'TH' ? '4px' : '3px';
+              cell.style.lineHeight = '1.08';
+              cell.style.fontSize = '10px';
             });
           });
+        });
+        // Réduire légèrement le bloc financier pour qu'il reste sur la même page.
+        if (totalsCard) Object.assign(totalsCard.style, {
+          padding: '10px',
+          lineHeight: '1.15',
+          fontSize: '10px'
         });
         // Conserver les conditions à gauche et le bloc des totaux à droite.
         if (totalsGrid) Object.assign(totalsGrid.style, {

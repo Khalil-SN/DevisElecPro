@@ -2612,12 +2612,12 @@ export default function App() {
                         <td className="py-2.5 px-2 text-center font-semibold">{line.qty}</td>
                         <td className="py-2.5 px-3 text-right text-slate-600">
                           {/tube annelé.*16|boîte d'encastrement|disjoncteur/i.test(line.designation || '') ? (
-                            <>{formatFCFA(line.unitPrice).replace(' FCFA', '')}<span style={{ display: 'block' }}>FCFA</span></>
+                            <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', width: '100%', whiteSpace: 'nowrap', lineHeight: '1.1' }}><span>{formatFCFA(line.unitPrice).replace(' FCFA', '')}</span><span>FCFA</span></span>
                           ) : formatFCFA(line.unitPrice)}
                         </td>
                         <td className="py-2.5 px-3 text-right font-bold text-slate-900">
                           {/tube annelé.*16|boîte d'encastrement|disjoncteur/i.test(line.designation || '') ? (
-                            <>{formatFCFA(line.qty * line.unitPrice).replace(' FCFA', '')}<span style={{ display: 'block' }}>FCFA</span></>
+                            <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', width: '100%', whiteSpace: 'nowrap', lineHeight: '1.1' }}><span>{formatFCFA(line.qty * line.unitPrice).replace(' FCFA', '')}</span><span>FCFA</span></span>
                           ) : formatFCFA(line.qty * line.unitPrice)}
                         </td>
                       </tr>

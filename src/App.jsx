@@ -2612,12 +2612,12 @@ export default function App() {
                         <td className="py-2.5 px-2 text-center font-semibold">{line.qty}</td>
                         <td className="py-2.5 px-3 text-right text-slate-600">
                           {/tube annelé.*16|boîte d'encastrement|disjoncteur/i.test(line.designation || '') ? (
-                            <span style={{ display: 'inline-block', width: '100%', textAlign: 'right', verticalAlign: 'top', whiteSpace: 'nowrap', lineHeight: '1.1' }}><span style={{ display: 'block', textAlign: 'right' }}>{formatFCFA(line.unitPrice).replace(' FCFA', '')}</span><span style={{ display: 'block', textAlign: 'right' }}>FCFA</span></span>
+                            <span style={{ display: 'inline-block', width: 'max-content', maxWidth: '100%', textAlign: 'center', verticalAlign: 'top', whiteSpace: 'nowrap', lineHeight: '1.1' }}><span style={{ display: 'block', textAlign: 'center' }}>{formatFCFA(line.unitPrice).replace(' FCFA', '')}</span><span style={{ display: 'block', textAlign: 'center' }}>FCFA</span></span>
                           ) : formatFCFA(line.unitPrice)}
                         </td>
                         <td className="py-2.5 px-3 text-right font-bold text-slate-900">
                           {/tube annelé.*16|boîte d'encastrement|disjoncteur/i.test(line.designation || '') ? (
-                            <span style={{ display: 'inline-block', width: '100%', textAlign: 'right', verticalAlign: 'top', whiteSpace: 'nowrap', lineHeight: '1.1' }}><span style={{ display: 'block', textAlign: 'right' }}>{formatFCFA(line.qty * line.unitPrice).replace(' FCFA', '')}</span><span style={{ display: 'block', textAlign: 'right' }}>FCFA</span></span>
+                            <span style={{ display: 'inline-block', width: 'max-content', maxWidth: '100%', textAlign: 'center', verticalAlign: 'top', whiteSpace: 'nowrap', lineHeight: '1.1' }}><span style={{ display: 'block', textAlign: 'center' }}>{formatFCFA(line.qty * line.unitPrice).replace(' FCFA', '')}</span><span style={{ display: 'block', textAlign: 'center' }}>FCFA</span></span>
                           ) : formatFCFA(line.qty * line.unitPrice)}
                         </td>
                       </tr>

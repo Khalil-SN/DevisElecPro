@@ -2,9 +2,9 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import html2pdf from 'html2pdf.js';
 import { supabase } from './lib/supabase.js';
 import {
-  Zap, Plus, Trash2, FileText, Users, Package, Building2,
-  Search, Printer, Share2, Copy, CheckCircle2, Edit3,
-  Upload, X, ChevronRight, Home, Layers, Sparkles, Calculator, AlertCircle
+  Plus, Trash2, FileText, Users, Package, Building2,
+  Search, Printer, Share2, Copy, Edit3,
+  Upload, X, Layers, Sparkles
 } from 'lucide-react';
 
 const INITIAL_CATALOG = [

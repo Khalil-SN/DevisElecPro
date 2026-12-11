@@ -705,11 +705,11 @@ export default function App() {
     try {
       if (isIOS) {
         // Adapter la feuille à la largeur imprimable A4 :
-        // 210 mm - 8 mm de marge de chaque côté ≈ 733 px à 96 dpi.
+        // Largeur fixée à 730 px pour le rendu PDF iOS.
         // 896 px dépassait la zone imprimable et coupait le bord droit sur iOS.
-        element.style.width = '733px';
-        element.style.minWidth = '733px';
-        element.style.maxWidth = '733px';
+        element.style.width = '730px';
+        element.style.minWidth = '730px';
+        element.style.maxWidth = '730px';
         element.style.boxSizing = 'border-box';
         element.style.padding = '40px';
         element.style.boxShadow = 'none';

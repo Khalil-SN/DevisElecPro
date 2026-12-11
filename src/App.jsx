@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import html2pdf from 'html2pdf.js';
 import { supabase } from './lib/supabase.js';
 import {
-  Plus, Trash2, FileText, Users, Package, Building2,
+  Zap, Plus, Trash2, FileText, Users, Package, Building2,
   Search, Printer, Share2, Copy, Edit3,
   Upload, X, Layers, Sparkles
 } from 'lucide-react';
@@ -1040,93 +1040,6 @@ export default function App() {
     }
   };
 
-  // Résolution ciblée du conflit confirmé : conserver la suppression de DEV-2026-002
-  // et fusionner les autres données locales/cloud avant une écriture CAS.
-  const handleResolveConfirmedDeletion = async () => {
-    if (!user || !syncConflict || conflictResolving) return;
-    const deletedId = 'q-73a8d4e1-949c-4754-bab2-8536c5eec7bc';
-    const targetNumber = 'DEV-2026-002';
-    if (!window.confirm(
-      'Confirmer la résolution ? DEV-2026-002 – Test sera définitivement retiré du cloud et des appareils synchronisés. Les autres devis, le profil, les clients et le catalogue seront conservés.'
-    )) return;
-
-    setConflictResolving(true);
-    setSyncStatus('Résolution sécurisée du conflit…');
-    try {
-      const { data: latest, error: readError } = await supabase
-        .from('user_data')
-        .select('data, updated_at')
-        .eq('user_id', user.id)
-        .maybeSingle();
-      if (readError) throw readError;
-      if (!latest) throw new Error('Aucune donnée cloud trouvée. Aucune modification effectuée.');
-
-      const cloud = latest.data || {};
-      const cloudQuotes = Array.isArray(cloud.quotes) ? cloud.quotes : [];
-      const targetInCloud = cloudQuotes.find((quote) =>
-        String(quote?.id || '') === deletedId &&
-        String(quote?.number || '').trim().toUpperCase() === targetNumber
-      );
-      const targetInLocal = (quotes || []).find((quote) =>
-        String(quote?.id || '') === deletedId &&
-        String(quote?.number || '').trim().toUpperCase() === targetNumber
-      );
-      if (!targetInCloud && !targetInLocal) {
-        throw new Error('Le devis ciblé ne correspond plus aux données attendues. Aucune modification effectuée.');
-      }
-
-      const mergedDeletedIds = [...new Set([
-        ...(Array.isArray(cloud.deletedQuoteIds) ? cloud.deletedQuoteIds : []),
-        ...(Array.isArray(deletedQuoteIds) ? deletedQuoteIds : []),
-        deletedId
-      ].map(String))];
-      const mergedQuotes = mergeQuotesById(quotes, cloudQuotes, mergedDeletedIds);
-      const mergeById = (localItems, cloudItems) => {
-        const map = new Map();
-        [...(Array.isArray(cloudItems) ? cloudItems : []), ...(Array.isArray(localItems) ? localItems : [])]
-          .forEach((item) => {
-            if (item?.id == null) return;
-            map.set(String(item.id), item);
-          });
-        return [...map.values()];
-      };
-      const payload = {
-        ...cloud,
-        profile: { ...(cloud.profile || {}), ...(profile || {}) },
-        catalog: mergeById(catalog, cloud.catalog),
-        clients: mergeById(clients, cloud.clients),
-        quotes: mergedQuotes,
-        deletedQuoteIds: mergedDeletedIds
-      };
-      const nextUpdatedAt = new Date().toISOString();
-      const { data: updated, error: writeError } = await supabase
-        .from('user_data')
-        .update({ data: payload, updated_at: nextUpdatedAt })
-        .eq('user_id', user.id)
-        .eq('updated_at', latest.updated_at)
-        .select('updated_at')
-        .maybeSingle();
-      if (writeError) throw writeError;
-      if (!updated) {
-        throw new Error('Le cloud a encore changé pendant la résolution. Rien n’a été écrasé ; relancez la résolution.');
-      }
-
-      setProfile({ ...DEFAULT_PROFILE, ...(payload.profile || {}) });
-      setCatalog(payload.catalog);
-      setClients(payload.clients);
-      setQuotes(payload.quotes);
-      setDeletedQuoteIds(payload.deletedQuoteIds);
-      setCurrentQuoteId(null);
-      syncUpdatedAtRef.current = updated.updated_at || nextUpdatedAt;
-      setSyncConflict(false);
-      setSyncStatus('Conflit résolu — suppression de DEV-2026-002 synchronisée. Données sauvegardées.');
-    } catch (error) {
-      setSyncStatus('Résolution non terminée : ' + (error?.message || 'erreur inconnue'));
-    } finally {
-      setConflictResolving(false);
-    }
-  };
-
   const handleImportBackup = (event) => {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -1794,18 +1707,15 @@ export default function App() {
                 <div>
                   <h3 className="font-bold text-rose-900 text-sm">Résolution du conflit de synchronisation</h3>
                   <p className="text-xs text-rose-800 mt-1">
-                    Les sauvegardes automatiques restent suspendues. Exportez une archive contenant la copie locale de récupération,
-                    les données de cet appareil et la dernière version relue du cloud. Cette opération ne remplace aucune donnée.
+                    Les sauvegardes automatiques restent suspendues pour protéger vos données. Téléchargez une archive contenant
+                    la copie locale de récupération, les données de cet appareil et la dernière version du cloud.
+                    Aucune donnée ne sera supprimée ni remplacée pendant cette étape.
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <button type="button" onClick={handleExportConflictBundle}
                     className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">
                     Télécharger les deux versions pour récupération
-                  </button>
-                  <button type="button" onClick={handleResolveConfirmedDeletion} disabled={conflictResolving}
-                    className="px-4 py-2 rounded-xl bg-rose-700 text-white text-xs font-semibold disabled:opacity-50">
-                    {conflictResolving ? 'Résolution en cours…' : 'Finaliser la suppression confirmée'}
                   </button>
                 </div>
               </section>

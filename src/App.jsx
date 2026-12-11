@@ -754,7 +754,7 @@ export default function App() {
         const brandLogo = brandBlock?.firstElementChild;
         const brandDetails = brandBlock?.lastElementChild;
         if (brandLogo) Object.assign(brandLogo.style, {
-          flex: '0 0 auto', objectFit: 'contain'
+          flex: '0 0 auto', objectFit: 'contain', transform: 'translateY(2%)'
         });
         if (brandDetails) Object.assign(brandDetails.style, {
           flex: '1 1 auto', minWidth: '0'

@@ -771,16 +771,19 @@ export default function App() {
               // Garder l'en-tête du tableau inchangé ; aérer uniquement
               // les cellules de données pour éviter que les lignes se mêlent.
               if (cell.tagName === 'TH') {
-                cell.style.paddingTop = '4px';
-                cell.style.paddingBottom = '4px';
-                cell.style.lineHeight = '1.08';
+                // Restaurer uniquement la hauteur et la taille des titres de colonnes.
+                cell.style.paddingTop = '10px';
+                cell.style.paddingBottom = '10px';
+                cell.style.lineHeight = '1.2';
+                cell.style.fontSize = '12px';
               } else {
+                // Conserver l'espacement demandé pour les lignes de données.
                 cell.style.paddingTop = '5px';
                 cell.style.paddingBottom = '5px';
                 cell.style.lineHeight = '1.35';
                 cell.style.verticalAlign = 'middle';
+                cell.style.fontSize = '10px';
               }
-              cell.style.fontSize = '10px';
             });
           });
         });

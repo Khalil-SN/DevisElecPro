@@ -2376,7 +2376,7 @@ export default function App() {
                       <input
                         type="checkbox"
                         checked={currentQuote.laborUsePercent}
-                        onChange={(e) => updateCurrentQuote({ laborUsePercent: e.target.checked })}
+                        onChange={(e) => updateCurrentQuote({ laborUsePercent: e.target.checked, showUnitPrices: e.target.checked ? false : true })}
                         className="rounded text-amber-500 focus:ring-amber-500"
                       />
                       <span>Calculer en % du matériel</span>

@@ -843,11 +843,10 @@ export default function App() {
         });
       }
 
-      // Centrer verticalement le texte de l'entreprise par rapport au logo.
+      // Centrer verticalement le logo par rapport au bloc d'informations
+      // de l'entreprise, de façon identique sur iOS et Android.
       if (brandBlock) brandBlock.style.alignItems = 'center';
-      // Descendre très légèrement le logo uniquement dans le PDF final.
-      // L'aperçu à l'écran et les autres éléments de l'en-tête restent inchangés.
-      if (brandLogo?.tagName === 'IMG') brandLogo.style.transform = 'translateY(3px)';
+      if (brandLogo?.tagName === 'IMG') brandLogo.style.transform = 'none';
 
       // Décaler légèrement à gauche le bloc DEVIS / numéro / date dans le PDF.
       if (titleBlock) titleBlock.style.transform = isIOS ? 'translateX(-5%)' : 'translateX(-6.5%)';

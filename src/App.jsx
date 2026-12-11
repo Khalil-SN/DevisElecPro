@@ -2578,9 +2578,15 @@ export default function App() {
                         <td className="py-2.5 px-3 font-medium text-slate-800">{line.designation}</td>
                         <td className="py-2.5 px-2 text-center text-slate-600">{line.unit}</td>
                         <td className="py-2.5 px-2 text-center font-semibold">{line.qty}</td>
-                        <td className="py-2.5 px-3 text-right text-slate-600">{formatFCFA(line.unitPrice)}</td>
+                        <td className="py-2.5 px-3 text-right text-slate-600">
+                          {/boîte d'encastrement/i.test(line.designation || '') ? (
+                            <>{formatFCFA(line.unitPrice).replace(' FCFA', '')}<span style={{ display: 'block' }}>FCFA</span></>
+                          ) : formatFCFA(line.unitPrice)}
+                        </td>
                         <td className="py-2.5 px-3 text-right font-bold text-slate-900">
-                          {formatFCFA(line.qty * line.unitPrice)}
+                          {/boîte d'encastrement/i.test(line.designation || '') ? (
+                            <>{formatFCFA(line.qty * line.unitPrice).replace(' FCFA', '')}<span style={{ display: 'block' }}>FCFA</span></>
+                          ) : formatFCFA(line.qty * line.unitPrice)}
                         </td>
                       </tr>
                     ))}

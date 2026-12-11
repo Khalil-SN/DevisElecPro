@@ -754,7 +754,7 @@ export default function App() {
         const brandLogo = brandBlock?.firstElementChild;
         const brandDetails = brandBlock?.lastElementChild;
         if (brandLogo) Object.assign(brandLogo.style, {
-          flex: '0 0 auto', objectFit: 'contain', transform: 'translateY(2%)'
+          flex: '0 0 auto', objectFit: 'contain'
         });
         if (brandDetails) Object.assign(brandDetails.style, {
           flex: '1 1 auto', minWidth: '0'
@@ -841,6 +841,10 @@ export default function App() {
           });
         });
       }
+
+      // Centrer verticalement le texte de l'entreprise par rapport au logo
+      // sur iOS et Android, sans déplacer le bloc de l'en-tête.
+      if (brandBlock) brandBlock.style.alignItems = 'center';
 
       // Décaler légèrement à gauche le bloc DEVIS / numéro / date dans le PDF.
       if (titleBlock) titleBlock.style.transform = isIOS ? 'translateX(-5%)' : 'translateX(-6.5%)';

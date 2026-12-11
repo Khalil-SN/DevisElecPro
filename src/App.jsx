@@ -789,7 +789,7 @@ export default function App() {
                 // Conserver l'espacement demandé pour les lignes de données.
                 cell.style.paddingTop = '5px';
                 cell.style.paddingBottom = '5px';
-                cell.style.lineHeight = '1.35';
+                cell.style.lineHeight = '1.30';
                 cell.style.verticalAlign = 'middle';
                 cell.style.fontSize = '10px';
               }

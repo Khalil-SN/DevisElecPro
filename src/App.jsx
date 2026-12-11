@@ -321,6 +321,15 @@ const nextDocumentNumber = (documents, prefix, date = getLocalDate()) => {
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('dashboard');
+
+  // À l'ouverture de l'aperçu, repartir systématiquement du haut
+  // au lieu de conserver la position de défilement de l'éditeur.
+  useEffect(() => {
+    if (activeTab !== 'preview') return;
+    window.scrollTo(0, 0);
+    const frame = window.requestAnimationFrame(() => window.scrollTo(0, 0));
+    return () => window.cancelAnimationFrame(frame);
+  }, [activeTab]);
   const [storageWarning, setStorageWarning] = useState('');
   const [user, setUser] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);

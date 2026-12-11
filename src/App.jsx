@@ -755,41 +755,23 @@ export default function App() {
           flex: '0 0 180px', width: '180px', minWidth: '180px',
           textAlign: 'right'
         });
-        // Améliorer la lisibilité des tableaux iOS sans dépasser une page A4.
+        // Garder les cinq colonnes dans la largeur de la feuille sur iOS.
         tables.forEach((table) => {
           Object.assign(table.style, {
-            width: '100%', maxWidth: '100%', tableLayout: 'fixed',
-            borderCollapse: 'collapse'
+            width: '100%', maxWidth: '100%', tableLayout: 'fixed'
           });
           Array.from(table.rows).forEach((row) => {
-            const columnCount = row.cells.length;
             Array.from(row.cells).forEach((cell, index) => {
-              // Tableau détaillé : plus de place aux montants pour garder
-              // chaque valeur et « FCFA » sur une seule ligne.
-              const widths = columnCount === 5
-                ? ['52%', '13%', '7%', '14%', '14%']
-                : columnCount === 2 ? ['72%', '28%'] : [];
+              const widths = ['58%', '12%', '7%', '11.5%', '11.5%'];
               if (widths[index]) {
                 cell.style.width = widths[index];
                 cell.style.boxSizing = 'border-box';
+                cell.style.overflowWrap = 'anywhere';
               }
-              cell.style.paddingLeft = cell.tagName === 'TH' ? '8px' : '7px';
-              cell.style.paddingRight = cell.tagName === 'TH' ? '8px' : '7px';
-              cell.style.paddingTop = cell.tagName === 'TH' ? '7px' : '4px';
-              cell.style.paddingBottom = cell.tagName === 'TH' ? '7px' : '4px';
-              cell.style.lineHeight = '1.12';
-              cell.style.fontSize = cell.tagName === 'TH' ? '10.5px' : '10px';
-              cell.style.verticalAlign = 'middle';
-              // Ne pas couper les prix entre le montant et la devise.
-              if ((columnCount === 5 && index >= 3) ||
-                  (columnCount === 2 && index === 1)) {
-                cell.style.whiteSpace = 'nowrap';
-                cell.style.overflowWrap = 'normal';
-                cell.style.wordBreak = 'normal';
-              } else {
-                cell.style.whiteSpace = 'normal';
-                cell.style.overflowWrap = 'break-word';
-              }
+              cell.style.paddingTop = cell.tagName === 'TH' ? '4px' : '3px';
+              cell.style.paddingBottom = cell.tagName === 'TH' ? '4px' : '3px';
+              cell.style.lineHeight = '1.08';
+              cell.style.fontSize = '10px';
             });
           });
         });

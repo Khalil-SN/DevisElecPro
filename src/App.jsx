@@ -857,8 +857,8 @@ export default function App() {
           (detailsRect.top + detailsRect.height / 2) -
           (logoRect.top + logoRect.height / 2);
         // Le logo paraissait encore légèrement trop haut sur le PDF final :
-        // appliquer 3 px supplémentaires vers le bas après le centrage calculé.
-        brandLogo.style.transform = `translateY(${(verticalOffset + 3).toFixed(2)}px)`;
+        // appliquer 5 px supplémentaires vers le bas après le centrage calculé.
+        brandLogo.style.transform = `translateY(${(verticalOffset + 5).toFixed(2)}px)`;
       }
 
       // Décaler légèrement à gauche le bloc DEVIS / numéro / date dans le PDF.

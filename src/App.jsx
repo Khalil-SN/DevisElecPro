@@ -347,6 +347,7 @@ export default function App() {
   const [cloudBackupHistoryLoading, setCloudBackupHistoryLoading] = useState(false);
   const [cloudBackupHistoryError, setCloudBackupHistoryError] = useState('');
   const [cloudRestoreBusy, setCloudRestoreBusy] = useState(false);
+  const [cloudBackupPreview, setCloudBackupPreview] = useState(null);
   const syncUpdatedAtRef = useRef(null);
   const syncBusyRef = useRef(false);
   const syncedPayloadSignatureRef = useRef(null);
@@ -3125,18 +3126,64 @@ export default function App() {
                 {cloudBackupHistoryError && <p role="alert" className="text-xs text-rose-700">{cloudBackupHistoryError}</p>}
                 {cloudBackupHistory.length > 0 && (
                   <div className="space-y-2">
-                    {cloudBackupHistory.map((version) => (
-                      <div key={version.id} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 rounded-lg bg-slate-50 border border-slate-200 p-3">
-                        <div>
-                          <p className="text-xs font-semibold text-slate-800">Version du {new Date(version.archived_at || version.updated_at).toLocaleString('fr-FR')}</p>
-                          <p className="text-[10px] text-slate-500">Version précédente sauvegardée automatiquement</p>
+                    {cloudBackupHistory.map((version) => {
+                      const versionQuotes = Array.isArray(version.data?.quotes) ? version.data.quotes : [];
+                      const versionDate = new Date(version.archived_at || version.updated_at);
+                      return (
+                        <div key={version.id} className="rounded-lg bg-slate-50 border border-slate-200 p-3 space-y-2">
+                          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                            <div>
+                              <p className="text-xs font-semibold text-slate-800">Version du {versionDate.toLocaleString('fr-FR')}</p>
+                              <p className="text-[10px] text-slate-500">
+                                {versionQuotes.length} document(s) — {versionQuotes.filter((quote) => quote.type !== 'Facture').length} devis et {versionQuotes.filter((quote) => quote.type === 'Facture').length} facture(s)
+                              </p>
+                            </div>
+                            <div className="flex flex-wrap gap-2">
+                              <button type="button"
+                                onClick={() => setCloudBackupPreview((current) => current?.id === version.id ? null : version)}
+                                className="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-semibold">
+                                {cloudBackupPreview?.id === version.id ? 'Fermer l’aperçu' : 'Prévisualiser'}
+                              </button>
+                              <button type="button" onClick={() => handleRestoreCloudBackup(version)} disabled={cloudRestoreBusy || !syncEnabled || syncConflict}
+                                className="px-3 py-2 rounded-lg bg-amber-100 text-amber-900 text-xs font-semibold disabled:opacity-50">
+                                {cloudRestoreBusy ? 'Restauration…' : 'Restaurer cette version'}
+                              </button>
+                            </div>
+                          </div>
+                          {cloudBackupPreview?.id === version.id && (
+                            <div className="rounded-lg border border-slate-200 bg-white p-3 space-y-3">
+                              <div>
+                                <p className="text-xs font-bold text-slate-800">Contenu de cette sauvegarde</p>
+                                <p className="text-[10px] text-slate-500">Aucune donnée ne sera modifiée pendant la prévisualisation.</p>
+                              </div>
+                              {versionQuotes.length > 0 ? (
+                                <div className="space-y-2">
+                                  {versionQuotes.map((quote, index) => {
+                                    const total = calculateTotals(quote).grandTotal;
+                                    return (
+                                      <div key={quote.id || quote.number || index} className="rounded-md bg-slate-50 p-2">
+                                        <div className="flex flex-wrap justify-between gap-1">
+                                          <p className="text-xs font-semibold text-slate-800">
+                                            {quote.number || 'Document sans numéro'} — {quote.type || 'Devis'}
+                                          </p>
+                                          <p className="text-xs font-bold text-slate-900">{formatFCFA(total)}</p>
+                                        </div>
+                                        <p className="text-[11px] text-slate-600">Client : {quote.clientName || 'Non renseigné'}</p>
+                                        <p className="text-[10px] text-slate-500">
+                                          Date : {quote.date || 'Non renseignée'}{quote.status ? ' • Statut : ' + quote.status : ''}
+                                        </p>
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              ) : (
+                                <p className="text-xs text-slate-500">Aucun devis ni facture dans cette sauvegarde.</p>
+                              )}
+                            </div>
+                          )}
                         </div>
-                        <button type="button" onClick={() => handleRestoreCloudBackup(version)} disabled={cloudRestoreBusy || !syncEnabled || syncConflict}
-                          className="px-3 py-2 rounded-lg bg-amber-100 text-amber-900 text-xs font-semibold disabled:opacity-50">
-                          {cloudRestoreBusy ? 'Restauration…' : 'Restaurer cette version'}
-                        </button>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 )}
                 {!cloudBackupHistoryLoading && cloudBackupHistory.length === 0 && !cloudBackupHistoryError && (

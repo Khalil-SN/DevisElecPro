@@ -337,6 +337,7 @@ export default function App() {
   const [dataReady, setDataReady] = useState(false);
   const [syncEnabled, setSyncEnabled] = useState(false);
   const [syncStatus, setSyncStatus] = useState('Connexion à Supabase…');
+  const [syncTestCode, setSyncTestCode] = useState('');
   const [syncConflict, setSyncConflict] = useState(false);
   const [conflictResolving, setConflictResolving] = useState(false);
   const [syncRetryTick, setSyncRetryTick] = useState(0);
@@ -2972,6 +2973,51 @@ export default function App() {
                   className="w-full px-3 py-2 rounded-xl border border-slate-200"
                 />
               </div>
+            </div>
+
+            <div className="border-t border-slate-200 pt-5 space-y-3">
+              <div>
+                <h4 className="font-bold text-slate-900 text-sm">Test des erreurs de synchronisation</h4>
+                <p className="text-xs text-slate-500 mt-1">Simulation visuelle uniquement : aucun appel Supabase, aucune modification de vos données et aucune vraie erreur ne sont déclenchés.</p>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {[
+                  ['SYNC-001', 'Connexion / chargement cloud'],
+                  ['SYNC-002', 'Échec de synchronisation'],
+                  ['SYNC-003', 'Export de récupération'],
+                  ['SYNC-004', 'Conflit de données'],
+                  ['SYNC-005', 'Actualisation cloud'],
+                  ['SYNC-006', 'Lecture / import de sauvegarde']
+                ].map(([code, label]) => (
+                  <button
+                    key={code}
+                    type="button"
+                    onClick={() => setSyncTestCode(code)}
+                    className={`px-3 py-2 rounded-xl border text-left text-xs font-semibold ${syncTestCode === code ? 'border-rose-400 bg-rose-50 text-rose-800' : 'border-slate-200 bg-white text-slate-700'}`}
+                  >
+                    <span className="block">{code}</span>
+                    <span className="block mt-0.5 font-normal">{label}</span>
+                  </button>
+                ))}
+              </div>
+              {syncTestCode && (
+                <div role="status" className="rounded-xl border border-rose-200 bg-rose-50 p-3 space-y-2">
+                  <p className="text-xs font-bold text-rose-800">SIMULATION — {syncTestCode}</p>
+                  <p className="text-xs text-rose-700">
+                    {{
+                      'SYNC-001': 'Connexion au compte ou chargement des données impossible.',
+                      'SYNC-002': 'Échec de synchronisation des modifications.',
+                      'SYNC-003': 'Export de récupération impossible.',
+                      'SYNC-004': 'Conflit de données détecté entre plusieurs versions.',
+                      'SYNC-005': 'Actualisation des données depuis le cloud impossible.',
+                      'SYNC-006': 'Lecture ou import de la sauvegarde impossible.'
+                    }[syncTestCode]}
+                  </p>
+                  <button type="button" onClick={() => setSyncTestCode('')} className="px-3 py-1.5 rounded-lg bg-white border border-rose-200 text-rose-800 text-xs font-semibold">
+                    Réinitialiser le test
+                  </button>
+                </div>
+              )}
             </div>
 
             <div className="border-t border-slate-200 pt-5 space-y-3">

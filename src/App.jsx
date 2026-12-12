@@ -1050,7 +1050,7 @@ export default function App() {
       URL.revokeObjectURL(url);
       setSyncStatus('Archive de récupération créée. Aucune donnée cloud modifiée.');
     } catch (error) {
-      setSyncStatus('Export de récupération impossible : ' + (error?.message || 'erreur inconnue'));
+      setSyncStatus('SYNC-003 — Export de récupération impossible : ' + (error?.message || 'erreur inconnue'));
     }
   };
 
@@ -1058,7 +1058,7 @@ export default function App() {
     const file = event.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onerror = () => window.alert('Impossible de lire ce fichier de sauvegarde.');
+    reader.onerror = () => window.alert('SYNC-006 — Impossible de lire ce fichier de sauvegarde.');
     reader.onload = () => {
       try {
         const backup = JSON.parse(reader.result);
@@ -1082,7 +1082,7 @@ export default function App() {
         setActiveTab('dashboard');
         window.alert('Sauvegarde restaurée avec succès.');
       } catch {
-        window.alert('Fichier invalide ou incompatible. Aucune donnée n’a été modifiée.');
+        window.alert('SYNC-006 — Fichier de sauvegarde invalide ou incompatible. Aucune donnée n’a été modifiée.');
       } finally {
         event.target.value = '';
       }
@@ -1170,7 +1170,7 @@ export default function App() {
     let alive = true;
     supabase.auth.getSession().then(({ data, error }) => {
       if (!alive) return;
-      if (error) setSyncStatus(error.message);
+      if (error) setSyncStatus(`SYNC-001 — Connexion au compte impossible : ${error.message}`);
       setUser(data?.session?.user || null);
       setAuthLoading(false);
     });
@@ -1204,7 +1204,7 @@ export default function App() {
         .maybeSingle();
       if (cancelled) return;
       if (error) {
-        setSyncStatus('Impossible de charger les données : ' + error.message);
+        setSyncStatus('SYNC-001 — Impossible de charger les données : ' + error.message);
         setDataReady(true);
         return;
       }
@@ -1314,7 +1314,7 @@ export default function App() {
               .maybeSingle();
             if (readError || !latest) {
               setSyncConflict(true);
-              setSyncStatus('Conflit détecté : impossible de vérifier la dernière version cloud. Vos données locales sont conservées.');
+              setSyncStatus('SYNC-004 — Conflit détecté : impossible de vérifier la dernière version cloud. Vos données locales sont conservées.');
               return;
             }
             const cloud = latest.data || {};
@@ -1329,7 +1329,7 @@ export default function App() {
             const merged = mergePayloadThreeWay(base, payload, remotePayload);
             if (!merged) {
               setSyncConflict(true);
-              setSyncStatus('Conflit réel : une même donnée a été modifiée différemment. Vos données locales sont conservées.');
+              setSyncStatus('SYNC-004 — Conflit réel : une même donnée a été modifiée différemment. Vos données locales sont conservées.');
               return;
             }
             syncUpdatedAtRef.current = latest.updated_at || null;
@@ -1358,7 +1358,7 @@ export default function App() {
           if (error) {
             if (error.code === '23505') {
               setSyncConflict(true);
-              setSyncStatus('Conflit détecté : un autre appareil a initialisé le cloud. Vos données locales sont conservées.');
+              setSyncStatus('SYNC-004 — Conflit détecté : un autre appareil a initialisé le cloud. Vos données locales sont conservées.');
               return;
             }
             throw error;
@@ -1369,7 +1369,7 @@ export default function App() {
           setSyncStatus('Synchronisé');
         }
       } catch (error) {
-        setSyncStatus('Erreur de synchronisation : ' + (error.message || 'erreur inconnue'));
+        setSyncStatus('SYNC-002 — Échec de synchronisation : ' + (error.message || 'erreur inconnue'));
       } finally {
         syncBusyRef.current = false;
       }
@@ -1422,7 +1422,7 @@ export default function App() {
           const merged = mergePayloadThreeWay(base, currentPayload, remotePayload);
           if (!merged) {
             setSyncConflict(true);
-            setSyncStatus('Conflit réel : une même donnée a été modifiée différemment. Vos données locales sont conservées.');
+            setSyncStatus('SYNC-004 — Conflit réel : une même donnée a été modifiée différemment. Vos données locales sont conservées.');
             return;
           }
           syncUpdatedAtRef.current = remoteUpdatedAt;
@@ -1450,7 +1450,7 @@ export default function App() {
         setQuotes(remotePayload.quotes);
         setSyncStatus('Données actualisées depuis le cloud');
       } catch (error) {
-        if (active) setSyncStatus('Actualisation impossible : ' + (error.message || 'erreur inconnue'));
+        if (active) setSyncStatus('SYNC-005 — Actualisation depuis le cloud impossible : ' + (error.message || 'erreur inconnue'));
       } finally {
         refreshBusy = false;
       }
@@ -1715,7 +1715,7 @@ export default function App() {
         {activeTab === 'dashboard' && (
           <div className="space-y-6">
             <div className="text-[11px] text-slate-500">
-              <span className={syncStatus.startsWith('Erreur') || syncStatus.startsWith('Conflit') || syncStatus.startsWith('Synchronisation indisponible') ? 'text-rose-600' : 'text-emerald-700'}>● {syncStatus}</span>
+              <span className={syncStatus.startsWith('SYNC-') || syncStatus.startsWith('Erreur') || syncStatus.startsWith('Conflit') || syncStatus.startsWith('Synchronisation indisponible') ? 'text-rose-600' : 'text-emerald-700'}>● {syncStatus}</span>
             </div>
             {syncConflict && (
               <section role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 p-4 space-y-3">

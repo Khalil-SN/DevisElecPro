@@ -343,6 +343,10 @@ export default function App() {
   const [syncRetryTick, setSyncRetryTick] = useState(0);
   const [cloudLoadRetryTick, setCloudLoadRetryTick] = useState(0);
   const [pullRefreshing, setPullRefreshing] = useState(false);
+  const [cloudBackupHistory, setCloudBackupHistory] = useState([]);
+  const [cloudBackupHistoryLoading, setCloudBackupHistoryLoading] = useState(false);
+  const [cloudBackupHistoryError, setCloudBackupHistoryError] = useState('');
+  const [cloudRestoreBusy, setCloudRestoreBusy] = useState(false);
   const syncUpdatedAtRef = useRef(null);
   const syncBusyRef = useRef(false);
   const syncedPayloadSignatureRef = useRef(null);
@@ -1056,6 +1060,70 @@ export default function App() {
     }
   };
 
+  const handleLoadCloudBackupHistory = async () => {
+    if (!user) return;
+    setCloudBackupHistoryLoading(true);
+    setCloudBackupHistoryError('');
+    try {
+      const { data, error } = await supabase
+        .from('user_data_history')
+        .select('id, data, updated_at, archived_at')
+        .eq('user_id', user.id)
+        .order('archived_at', { ascending: false })
+        .limit(30);
+      if (error) throw error;
+      setCloudBackupHistory(Array.isArray(data) ? data : []);
+    } catch (error) {
+      setCloudBackupHistoryError('SYNC-007 — Historique cloud indisponible : ' + (error?.message || 'erreur inconnue') + '. Vérifiez que la migration de sauvegarde a été exécutée dans Supabase.');
+    } finally {
+      setCloudBackupHistoryLoading(false);
+    }
+  };
+
+  const handleRestoreCloudBackup = async (version) => {
+    if (!user || !version?.data || !syncUpdatedAtRef.current || cloudRestoreBusy) return;
+    if (!window.confirm('Restaurer cette version cloud ? La version actuelle sera d’abord conservée dans l’historique. Les données actuelles seront remplacées par celles de cette version.')) return;
+    setCloudRestoreBusy(true);
+    setCloudBackupHistoryError('');
+    try {
+      const snapshot = version.data || {};
+      const restoredDeletedIds = [...new Set((Array.isArray(snapshot.deletedQuoteIds) ? snapshot.deletedQuoteIds : []).map(String))];
+      const payload = {
+        profile: snapshot.profile && typeof snapshot.profile === 'object' ? { ...DEFAULT_PROFILE, ...snapshot.profile } : DEFAULT_PROFILE,
+        catalog: Array.isArray(snapshot.catalog) ? snapshot.catalog : INITIAL_CATALOG,
+        clients: Array.isArray(snapshot.clients) ? snapshot.clients : [],
+        quotes: mergeQuotesById([], Array.isArray(snapshot.quotes) ? snapshot.quotes : [], restoredDeletedIds),
+        deletedQuoteIds: restoredDeletedIds
+      };
+      const nextUpdatedAt = new Date().toISOString();
+      const { data, error } = await supabase
+        .from('user_data')
+        .update({ data: payload, updated_at: nextUpdatedAt })
+        .eq('user_id', user.id)
+        .eq('updated_at', syncUpdatedAtRef.current)
+        .select('updated_at')
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) throw new Error('La version cloud a changé depuis le dernier chargement. Actualisez les données avant de restaurer.');
+      syncUpdatedAtRef.current = data.updated_at || nextUpdatedAt;
+      syncedPayloadRef.current = payload;
+      syncedPayloadSignatureRef.current = JSON.stringify(payload);
+      currentPayloadRef.current = payload;
+      setProfile(payload.profile);
+      setCatalog(payload.catalog);
+      setClients(payload.clients);
+      setQuotes(payload.quotes);
+      setDeletedQuoteIds(payload.deletedQuoteIds);
+      setSyncConflict(false);
+      setSyncStatus('Version cloud restaurée — synchronisé');
+      await handleLoadCloudBackupHistory();
+    } catch (error) {
+      setCloudBackupHistoryError('SYNC-007 — Restauration cloud impossible : ' + (error?.message || 'erreur inconnue'));
+    } finally {
+      setCloudRestoreBusy(false);
+    }
+  };
+
   const handleImportBackup = (event) => {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -1073,10 +1141,11 @@ export default function App() {
         setProfile({ ...DEFAULT_PROFILE, ...backup.profile });
         setCatalog(backup.catalog);
         setClients(backup.clients);
-        const restoredDeletedIds = [...new Set([
-          ...deletedQuoteIds,
-          ...(Array.isArray(backup.deletedQuoteIds) ? backup.deletedQuoteIds.map(String) : [])
-        ].map(String))];
+        // A full restore must use the deletion list from that backup only.
+        // Keeping newer local tombstones here could hide quotes present in the backup.
+        const restoredDeletedIds = [...new Set(
+          (Array.isArray(backup.deletedQuoteIds) ? backup.deletedQuoteIds : []).map(String)
+        )];
         setDeletedQuoteIds(restoredDeletedIds);
         const restoredDeletedSet = new Set(restoredDeletedIds);
         setQuotes(backup.quotes.map(normalizeQuoteIdentity).filter((quote) => !restoredDeletedSet.has(String(quote.id))));
@@ -2995,7 +3064,8 @@ export default function App() {
                   ['SYNC-003', 'Export de récupération'],
                   ['SYNC-004', 'Conflit de données'],
                   ['SYNC-005', 'Actualisation cloud'],
-                  ['SYNC-006', 'Lecture / import de sauvegarde']
+                  ['SYNC-006', 'Lecture / import de sauvegarde'],
+                  ['SYNC-007', 'Historique / restauration cloud']
                 ].map(([code, label]) => (
                   <button
                     key={code}
@@ -3018,7 +3088,8 @@ export default function App() {
                       'SYNC-003': 'Export de récupération impossible.',
                       'SYNC-004': 'Conflit de données détecté entre plusieurs versions.',
                       'SYNC-005': 'Actualisation des données depuis le cloud impossible.',
-                      'SYNC-006': 'Lecture ou import de la sauvegarde impossible.'
+                      'SYNC-006': 'Lecture ou import de la sauvegarde impossible.',
+                      'SYNC-007': 'Historique ou restauration des versions cloud impossible.'
                     }[syncTestCode]}
                   </p>
                   <button type="button" onClick={() => setSyncTestCode('')} className="px-3 py-1.5 rounded-lg bg-white border border-rose-200 text-rose-800 text-xs font-semibold">
@@ -3041,6 +3112,36 @@ export default function App() {
                   Restaurer une sauvegarde
                   <input type="file" accept="application/json,.json" onChange={handleImportBackup} className="hidden" />
                 </label>
+              </div>
+              <div className="mt-4 rounded-xl border border-slate-200 p-3 space-y-3">
+                <div>
+                  <h5 className="font-semibold text-slate-800 text-xs">Historique des sauvegardes cloud</h5>
+                  <p className="text-[11px] text-slate-500 mt-1">Jusqu’à 30 versions précédentes sont conservées automatiquement lors des modifications synchronisées. Une restauration archive d’abord la version actuelle.</p>
+                </div>
+                <button type="button" onClick={handleLoadCloudBackupHistory} disabled={!user || cloudBackupHistoryLoading}
+                  className="px-3 py-2 rounded-lg bg-slate-100 text-slate-800 text-xs font-semibold disabled:opacity-50">
+                  {cloudBackupHistoryLoading ? 'Chargement…' : 'Afficher l’historique cloud'}
+                </button>
+                {cloudBackupHistoryError && <p role="alert" className="text-xs text-rose-700">{cloudBackupHistoryError}</p>}
+                {cloudBackupHistory.length > 0 && (
+                  <div className="space-y-2">
+                    {cloudBackupHistory.map((version) => (
+                      <div key={version.id} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 rounded-lg bg-slate-50 border border-slate-200 p-3">
+                        <div>
+                          <p className="text-xs font-semibold text-slate-800">Version du {new Date(version.archived_at || version.updated_at).toLocaleString('fr-FR')}</p>
+                          <p className="text-[10px] text-slate-500">Version précédente sauvegardée automatiquement</p>
+                        </div>
+                        <button type="button" onClick={() => handleRestoreCloudBackup(version)} disabled={cloudRestoreBusy || !syncEnabled || syncConflict}
+                          className="px-3 py-2 rounded-lg bg-amber-100 text-amber-900 text-xs font-semibold disabled:opacity-50">
+                          {cloudRestoreBusy ? 'Restauration…' : 'Restaurer cette version'}
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {!cloudBackupHistoryLoading && cloudBackupHistory.length === 0 && !cloudBackupHistoryError && (
+                  <p className="text-[11px] text-slate-500">Aucune version historique affichée. Chargez l’historique pour vérifier les sauvegardes disponibles.</p>
+                )}
               </div>
             </div>
 

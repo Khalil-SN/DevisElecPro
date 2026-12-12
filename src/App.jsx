@@ -341,6 +341,7 @@ export default function App() {
   const [syncConflict, setSyncConflict] = useState(false);
   const [conflictResolving, setConflictResolving] = useState(false);
   const [syncRetryTick, setSyncRetryTick] = useState(0);
+  const [cloudLoadRetryTick, setCloudLoadRetryTick] = useState(0);
   const [pullRefreshing, setPullRefreshing] = useState(false);
   const syncUpdatedAtRef = useRef(null);
   const syncBusyRef = useRef(false);
@@ -1277,9 +1278,13 @@ export default function App() {
       localStorage.setItem('dep_supabase_migrated_v1', user.id);
       setSyncEnabled(true);
       setDataReady(true);
-    })();
+    })().catch((error) => {
+      if (cancelled) return;
+      setSyncStatus('SYNC-001 — Impossible de charger les données : ' + (error?.message || 'erreur inconnue'));
+      setDataReady(true);
+    });
     return () => { cancelled = true; };
-  }, [user?.id]);
+  }, [user?.id, cloudLoadRetryTick]);
 
   useEffect(() => {
     if (!user || !dataReady || !syncEnabled || syncConflict) return undefined;
@@ -1614,8 +1619,11 @@ export default function App() {
       <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
         <div className="max-w-md bg-white rounded-2xl border border-rose-200 p-6 shadow-sm">
           <h2 className="font-bold text-slate-900 mb-2">Synchronisation non disponible</h2>
-          <p className="text-sm text-slate-600 mb-4">{syncStatus}. Vérifiez que le script SQL de Supabase a bien été exécuté, puis rechargez cette page. Vos données locales n'ont pas été remplacées.</p>
-          <button onClick={() => supabase.auth.signOut()} className="px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-semibold">Se déconnecter</button>
+          <p className="text-sm text-slate-600 mb-4">{syncStatus}. Vos données locales n'ont pas été remplacées. Vérifiez votre connexion, puis réessayez.</p>
+          <div className="flex flex-wrap gap-2">
+            <button onClick={() => setCloudLoadRetryTick((tick) => tick + 1)} className="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold">Réessayer la connexion</button>
+            <button onClick={() => supabase.auth.signOut()} className="px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-semibold">Se déconnecter</button>
+          </div>
         </div>
       </div>
     );
